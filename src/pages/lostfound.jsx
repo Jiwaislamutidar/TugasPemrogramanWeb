@@ -245,7 +245,7 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
     if (f.lokasi.trim().length < 3) n.lokasi = lost ? 'Isi lokasi terakhir barang terlihat' : 'Isi lokasi barang ditemukan';
     if (!validWa(wa)) n.wa = 'Nomor WhatsApp tidak valid (contoh: 081234567890)';
     setErr(n);
-    if (Object.keys(n).length) return;
+    if (Object.keys(n).length) { window.alert('Form belum lengkap. Periksa kolom yang ditandai merah.'); return; }
     onSubmit({ type: mode, jenis: f.jenis, nama: f.nama.trim(), warna: f.warna, ciri: f.ciri.trim(), lokasi: f.lokasi.trim(), gambar: f.gambar, wa });
   };
 
@@ -390,6 +390,11 @@ function DetailView({ open, item, onClose, onDelete }) {
   if (!item) return null;
   const [, label, icon] = catOf(item.jenis);
   const lost = item.type === 'hilang';
+  const handleDelete = () => {
+    const alasan = window.prompt('Alasan menghapus laporan ini? (contoh: barang sudah ditemukan)', 'Barang sudah ditemukan');
+    if (alasan === null) return setSure(false);
+    onDelete(item.id, alasan.trim());
+  };
   return (
     <>
       <div className="relative h-56 sm:h-72 overflow-hidden rounded-t-3xl">
@@ -418,7 +423,7 @@ function DetailView({ open, item, onClose, onDelete }) {
         </A>
         <p className="text-[11px] text-slate-500 text-center mt-2">Tombol membuka WhatsApp. Verifikasi identitas sebelum serah terima, sebaiknya di Pos Satpam.</p>
         <div className="mt-4 flex justify-center">
-          <button type="button" onClick={() => (sure ? onDelete(item.id) : setSure(true))} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold active:scale-95 transition-all duration-300 ${sure ? 'bg-red-600 text-white hover:bg-red-500' : 'text-red-600 hover:bg-red-50'}`}>
+          <button type="button" onClick={() => (sure ? handleDelete() : setSure(true))} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold active:scale-95 transition-all duration-300 ${sure ? 'bg-red-600 text-white hover:bg-red-500' : 'text-red-600 hover:bg-red-50'}`}>
             <Ic n="delete" className="!text-[16px]" />{sure ? 'Klik lagi untuk menghapus laporan' : 'Hapus laporan ini'}
           </button>
         </div>
@@ -556,10 +561,10 @@ export default function PageLostFound() {
     setTimeout(() => document.getElementById('daftar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   };
 
-  const removeItem = (id) => {
+  const removeItem = (id, alasan) => {
     setItems((prev) => prev.filter((i) => i.id !== id));
     setDetail((d) => ({ ...d, open: false }));
-    showToast('Laporan dihapus');
+    showToast(alasan ? `Laporan dihapus (${alasan})` : 'Laporan dihapus');
   };
 
   const resetFilter = () => { setTab('semua'); setQ(''); setFJenis(''); setFWarna(''); setSort('baru'); };

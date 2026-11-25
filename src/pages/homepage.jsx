@@ -10,7 +10,6 @@ const Ic = ({ n, className = '', fill }) => (
   <span className={`material-symbols-outlined select-none ${className}`} style={fill ? { fontVariationSettings: "'FILL' 1" } : undefined}>{n}</span>
 );
 
-/* ini buat ubah tema warna*/
 const esc = (c) => c.replace(/[:/]/g, '\\$&');
 const DARK_CSS = [
   ['bg-white', 'background-color:#0f1b17'],
@@ -161,8 +160,6 @@ const ease = 'ease-[cubic-bezier(.22,1,.36,1)]';
 export default function Homepage() {
   const navigate = useNavigate();
 
-
-
   const rootRef = useRef(null);
   const toastRef = useRef(null);
   const [loading, setLoading] = useState(true);
@@ -175,6 +172,8 @@ export default function Homepage() {
   const [faq, setFaq] = useState(null);
   const [toast, setToast] = useState({ m: '', show: false });
   const [theming, setTheming] = useState(false);
+  const [saran, setSaran] = useState({ nama: '', email: '', kategori: '', pesan: '' });
+  const [saranErr, setSaranErr] = useState({});
   const [dark, setDark] = useState(() => {
     try { const s = localStorage.getItem('ks-theme'); if (s) return s === 'dark'; } catch (e) {}
     return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
@@ -252,6 +251,22 @@ export default function Homepage() {
   const list = ASPIRASI.filter((a) => cat === 'Semua Kategori' || a.cat === cat);
   const go = 'font-[Sora]';
 
+  const setS = (k, v) => { setSaran((p) => ({ ...p, [k]: v })); setSaranErr((p) => ({ ...p, [k]: '' })); };
+  const submitSaran = (e) => {
+    e.preventDefault();
+    const x = {};
+    if (saran.nama.trim().length < 3) x.nama = 'Nama minimal 3 karakter';
+    if (!/^\S+@\S+\.\S+$/.test(saran.email.trim())) x.email = 'Format email tidak valid';
+    if (!saran.kategori) x.kategori = 'Pilih kategori saran';
+    if (saran.pesan.trim().length < 15) x.pesan = 'Pesan minimal 15 karakter';
+    setSaranErr(x);
+    if (Object.keys(x).length) { window.alert('Form belum lengkap. Periksa kolom yang ditandai merah.'); return; }
+    if (!window.confirm(`Kirim saran sebagai ${saran.nama.trim()}?`)) return;
+    setSaran({ nama: '', email: '', kategori: '', pesan: '' });
+    window.alert('Terima kasih! Saranmu sudah kami terima.');
+    showToast('Saran berhasil dikirim');
+  };
+
   const share = async (a) => {
     try {
       if (navigator.share) await navigator.share({ title: a.title, url: window.location.href });
@@ -264,7 +279,6 @@ export default function Homepage() {
       <style>{CSS}</style>
       <div className="page-bg" aria-hidden="true" />
 
-      {/* splash atsu loading screen */}
       {loading && (
         <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 transition-opacity duration-500 ${hide ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
           <div className="relative mb-6">
@@ -279,7 +293,6 @@ export default function Homepage() {
         </div>
       )}
 
-      {/* ini navbar nya */}
       <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
@@ -331,40 +344,38 @@ export default function Homepage() {
       </div>
 
       <main className="flex-1">
-        {/* HERO */}
-        <section className="relative pt-28 pb-14 md:pt-40 md:pb-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col items-center text-center">
-            <h1 className={`anim-up ${go} text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.15] max-w-4xl`} style={{ animationDelay: '.08s' }}>
-              Satu Portal Kampus <span className="text-emerald-800">Temukan Barang Berharga</span>, Suarakan Perubahan Nyata.
+        <section className="relative overflow-hidden min-h-[100svh] flex items-center pt-24 pb-6 md:pt-28 md:pb-8">
+          <img src="/kampus.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-emerald-950/55 to-emerald-950/85" />
+          <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-8 flex flex-col items-center text-center">
+            <h1 className={`anim-up ${go} text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15] max-w-4xl text-white`} style={{ animationDelay: '.08s' }}>
+              Satu Portal dan Satu Suara untuk perubahan nyata
             </h1>
 
-            <div className="anim-up w-full max-w-3xl mt-10 bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-xl shadow-emerald-900/5 text-left" style={{ animationDelay: '.18s' }}>
-              <div className="flex items-start justify-between gap-3 mb-5">
+            <div className="anim-up w-full max-w-3xl mt-6 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xl shadow-emerald-900/5 text-left" style={{ animationDelay: '.18s' }}>
+              <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Ic n="explore" /></div>
                   <div>
                     <h2 className="font-bold text-sm sm:text-base">Pusat Navigasi & Akses Layanan Terpadu</h2>
-                    <p className="text-xs sm:text-sm text-slate-500">Pilih portal tujuan atau gunakan pintasan aksi langsung di bawah ini</p>
                   </div>
                 </div>
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />Aktif 24/7
-                </span>
+
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { href: ROUTES.lostFound, icon: 'manage_search', dark: false, title: 'Direktori Lost & Found', cta: 'Buka Direktori', desc: 'Jelajahi inventaris barang temuan di 18 pos satpam, verifikasi kecocokan AI, atau buat tiket pencarian barang hilang Anda.', mi: 'visibility', m1: 'AI Visual Match', m2: '12 Kasus Hari Ini' },
-                  { href: ROUTES.aspirasi, icon: 'campaign', dark: true, title: 'Portal Aspirasi & Advokasi', cta: 'Suarakan Aspirasi', desc: 'Dukung petisi kampus, suarakan keluhan fasilitas sarpras, dan kawal realisasi aspirasi langsung ke meja audiensi Dekanat.', mi: 'account_balance', m1: 'Jalur Resmi Dekanat', m2: '3 Agenda Aktif' },
+                  { href: ROUTES.lostFound, icon: 'manage_search', dark: false, title: 'Direktori Lost & Found', cta: 'Buka Direktori', desc: 'Cek barang hilang dan yang ditemukan.', m2: '12 Kasus Hari Ini' },
+                  { href: ROUTES.aspirasi, icon: 'campaign', dark: true, title: 'Portal Aspirasi & Advokasi', cta: 'Suarakan Aspirasi', desc: 'Laporkan dan dukung laporan lain.', m2: '3 Agenda Aktif' },
                 ].map((c) => (
-                  <A key={c.title} href={c.href} className="ripple group flex flex-col gap-4 p-5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-emerald-500 hover:shadow-xl hover:-translate-y-1 active:scale-[.98] transition-all duration-300">
+                  <A key={c.title} href={c.href} className="ripple group flex flex-col gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-emerald-500 hover:shadow-xl hover:-translate-y-1 active:scale-[.98] transition-all duration-300">
                     <div className="flex items-center justify-between">
                       <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 ${c.dark ? 'bg-emerald-900' : 'bg-emerald-700'}`}><Ic n={c.icon} fill /></div>
                       <span className="text-[11px] font-bold text-emerald-800 flex items-center gap-1">{c.cta}<Ic n="arrow_forward" className="!text-[14px] group-hover:translate-x-1.5 transition-transform duration-300" /></span>
                     </div>
                     <div>
                       <h3 className={`${go} font-bold text-lg`}>{c.title}</h3>
-                      <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">{c.desc}</p>
+                      <p className="text-sm text-slate-500 mt-1 leading-relaxed">{c.desc}</p>
                     </div>
                     <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-700 mt-auto pt-1">
                       <span className="flex items-center gap-1"><Ic n={c.mi} className="!text-[14px]" />{c.m1}</span>
@@ -374,17 +385,9 @@ export default function Homepage() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-slate-100">
-                <span className="text-xs font-semibold text-slate-500 flex items-center gap-1 mr-1"><Ic n="bolt" className="!text-[14px]" />Pintasan Cepat:</span>
-                {[['fact_check', 'Cek Status Laporan'], ['map', 'Lihat Peta Pos Satpam'], ['help', 'Panduan Klaim Barang']].map(([i, t]) => (
-                  <A key={t} href={ROUTES.lostFound} onClick={(e) => { e.preventDefault(); navigate(ROUTES.lostFound); }} className="ripple inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium hover:bg-emerald-50 hover:text-emerald-800 hover:-translate-y-0.5 hover:shadow-sm active:scale-95 transition-all duration-300">
-                    <Ic n={i} className="!text-[15px]" />{t}
-                  </A>
-                ))}
-              </div>
             </div>
 
-            <div className="anim-up grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl mt-5" style={{ animationDelay: '.28s' }}>
+            <div className="anim-up grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl mt-3" style={{ animationDelay: '.28s' }}>
               {[
                 { i: 'fmd_bad', c: 'bg-red-50 text-red-600', t: 'Lapor Kehilangan', d: 'Buat laporan dan tunggu orang menemukan', h: ROUTES.lostFound },
                 { i: 'handshake', c: 'bg-emerald-100 text-emerald-800', t: 'Laporkan Temuan', d: 'Isi form dan tunggu pemilik menghubungi', h: ROUTES.lostFound },
@@ -399,7 +402,6 @@ export default function Homepage() {
           </div>
         </section>
 
-        {/* activity menyesuaiksn */}
         <section className="py-12 md:py-16 bg-white/60 border-y border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -492,7 +494,6 @@ export default function Homepage() {
           </div>
         </section>
 
-        {/* aspirasi */}
         <section className="py-12 md:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
@@ -558,7 +559,6 @@ export default function Homepage() {
           </div>
         </section>
 
-        {/* buat car akerja */}
         <section className="py-12 md:py-16 bg-white/60 border-y border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <Reveal className="text-center max-w-2xl mx-auto mb-10">
@@ -584,7 +584,6 @@ export default function Homepage() {
           </div>
         </section>
 
-        {/* ala ala statistik */}
         <section className="py-12 md:py-16">
           <div className="max-w-5xl mx-auto px-4 sm:px-8">
             <Reveal>
@@ -610,7 +609,6 @@ export default function Homepage() {
           </div>
         </section>
 
-        {/* FAQ */}
         <section className="py-12 md:py-16 bg-white/60 border-t border-slate-200">
           <div className="max-w-3xl mx-auto px-4 sm:px-8">
             <Reveal className="text-center mb-8">
@@ -638,9 +636,47 @@ export default function Homepage() {
             </div>
           </div>
         </section>
+
+        <section className="py-12 md:py-16 border-t border-slate-200">
+          <div className="max-w-2xl mx-auto px-4 sm:px-8">
+            <Reveal className="text-center mb-8">
+              <h2 className={`${go} text-2xl md:text-3xl font-bold tracking-tight mt-3`}>Kirim Saran & Masukan</h2>
+              <p className="text-sm text-slate-500 mt-2">Punya ide untuk meningkatkan KampuSmart? Sampaikan langsung kepada tim pengelola.</p>
+            </Reveal>
+            <form onSubmit={submitSaran} noValidate className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+              {[['nama', 'Nama', 'text', 'Nama lengkap'], ['email', 'Email', 'email', 'nama@kampus.ac.id']].map(([k, l, t, ph]) => (
+                <div key={k}>
+                  <label className="block text-sm font-semibold mb-1.5">{l}</label>
+                  <input type={t} value={saran[k]} onChange={(e) => setS(k, e.target.value)} placeholder={ph} className={`w-full px-4 py-2.5 rounded-xl border text-sm outline-none
+                    transition-all focus:ring-2 focus:ring-emerald-500/30 ${saranErr[k] ? 'border-red-400' : 'border-slate-200 focus:border-emerald-500'}`} />
+                  {saranErr[k] && <p className="text-xs text-red-600 mt-1">{saranErr[k]}</p>}
+                </div>
+              ))}
+              <div>
+                <label className="block text-sm font-semibold mb-1.5">Kategori</label>
+                <select value={saran.kategori} onChange={(e) => setS('kategori', e.target.value)} className={`w-full px-4 py-2.5 rounded-xl border text-sm outline-none bg-white 
+                  cursor-pointer transition-all focus:ring-2 focus:ring-emerald-500/30 ${saranErr.kategori ? 'border-red-400' : 'border-slate-200 focus:border-emerald-500'}`}>
+                  <option value="">Pilih kategori…</option>
+                  <option>Fitur Aplikasi</option>
+                  <option>Tampilan</option>
+                  <option>Laporan Bug</option>
+                  <option>Lainnya</option>
+                </select>
+                {saranErr.kategori && <p className="text-xs text-red-600 mt-1">{saranErr.kategori}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-1.5">Pesan</label>
+                <textarea rows={4} maxLength={500} value={saran.pesan} onChange={(e) => setS('pesan', e.target.value)} placeholder="Tulis saran atau masukanmu di sini…" className={`w-full px-4 py-2.5 
+                  rounded-xl border text-sm outline-none resize-none transition-all focus:ring-2 focus:ring-emerald-500/30 ${saranErr.pesan ? 'border-red-400' : 'border-slate-200 focus:border-emerald-500'}`} />
+                {saranErr.pesan && <p className="text-xs text-red-600 mt-1">{saranErr.pesan}</p>}
+              </div>
+              <button type="submit" className="ripple w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-600 
+              hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-300"><Ic n="send" className="!text-[18px]" />Kirim Saran</button>
+            </form>
+          </div>
+        </section>
       </main>
 
-      {/* FOOTER */}
       <footer className="bg-white/60 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
@@ -655,7 +691,6 @@ export default function Homepage() {
         </div>
       </footer>
 
-      {/* button biar balik ke atas */}
       <button aria-label="Kembali ke atas" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         className={`ripple fixed bottom-6 left-10 z-40 w-12 h-12 rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-600 hover:-translate-y-1 hover:shadow-xl active:scale-90 transition-all duration-500 ${ease} ${showTop ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-75 pointer-events-none'}`}>
         <Ic n="arrow_upward" />
