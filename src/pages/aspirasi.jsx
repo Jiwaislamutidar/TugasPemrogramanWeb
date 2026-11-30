@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 // link internal pakai Link (tanpa reload), link eksternal / "#" tetap <a>
 const A = ({ href, ...p }) =>
@@ -56,7 +56,7 @@ const CSS = `
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 .kd a,.kd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kd :focus-visible{outline:2px solid #10b981;outline-offset:2px}
-.theming,.theming *{transition:background-color .5s ease,color .5s ease,border-color .5s ease!important}
+.kd-switch,.kd-switch *{transition:none!important}
 .page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;
  background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.28),transparent 65%),
  radial-gradient(720px circle at 88% calc(100% - var(--p,0)*100%),rgba(52,211,153,.24),transparent 65%),
@@ -195,16 +195,7 @@ const STAT = {
   disetujui: { l: 'Disetujui Dekanat', i: 'gavel', c: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
   selesai: { l: 'Selesai Direalisasikan', i: 'verified', c: 'bg-emerald-700 text-white border-emerald-700' },
 };
-const QUOTA = 1000, DAY = 864e5, KEY = 'ks-aspirasi', VKEY = 'ks-aspirasi-vote';
-const T0 = Date.now();
-const SEED = [
-  { id: 's1', cat: CATS[1], status: 'audiensi', title: 'Kursi Baca Ergonomis & Stopkontak Tambahan di Perpustakaan Lt. 3', desc: 'Banyak mahasiswa sakit punggung saat maraton skripsi. Stopkontak hanya ada di pilar utama sehingga kabel berseliweran dan membahayakan.', author: 'Budi Santoso • Fak. Ilmu Komputer', votes: 842, comments: 38, at: T0 - 3 * DAY },
-  { id: 's2', cat: CATS[3], status: 'disetujui', title: 'Penerangan LED & CCTV Tambahan di Parkiran Motor Belakang Gedung FTI', desc: 'Sering terjadi kehilangan helm dan kondisi gelap saat kelas malam. Diperlukan 6 titik lampu LED dan kamera pengawas di pos sekuriti.', author: 'Nadira K. • Fak. Teknik Industri', votes: 1120, comments: 64, at: T0 - 7 * DAY },
-  { id: 's3', cat: CATS[4], status: 'voting', title: 'Optimasi Bandwidth Eduroam & WiFi di Area Gazebo dan Kantin', desc: 'Koneksi sering putus pada jam 11:00–13:00 sehingga mengganggu pengerjaan kuis daring mahasiswa.', author: 'Ahmad Rizky • Fak. Ekonomi & Bisnis', votes: 680, comments: 19, at: T0 - 1 * DAY },
-  { id: 's4', cat: CATS[1], status: 'voting', title: 'Dispenser Air Minum Refill Gratis di Tiap Lantai Selasar', desc: 'Mendorong kampus zero plastic waste dengan mempermudah mengisi ulang tumbler secara layak dan steril.', author: 'Dewi Lestari • Fak. Kedokteran', votes: 540, comments: 42, at: T0 - 4 * DAY },
-  { id: 's5', cat: CATS[2], status: 'audiensi', title: 'Transparansi Penilaian & Standarisasi Rubrik Tugas Praktikum', desc: 'Portal akademik diusulkan menampilkan bobot tugas, kuis, dan ujian sebelum nilai akhir dikunci permanen.', author: 'Fajar Pratama • BEM FMIPA', votes: 910, comments: 56, at: T0 - 5 * DAY },
-  { id: 's6', cat: CATS[5], status: 'selesai', title: 'Jam Operasional Co-Working Perpustakaan Hingga 22:00 Saat Ujian', desc: 'Telah direalisasikan Biro Administrasi Kampus dan berlaku mulai masa UTS semester genap.', author: 'Tim Advokasi BEM Universitas', votes: 1450, comments: 88, at: T0 - 21 * DAY },
-];
+const QUOTA = 1000, KEY = 'ks-aspirasi', VKEY = 'ks-aspirasi-vote';
 const STEPS = [
   ['verified_user', 'Pengajuan & Verifikasi', 'Login kampus aktif mencegah spam, bot, dan laporan fiktif.'],
   ['how_to_vote', 'Dukungan & Voting', 'Aspirasi yang menembus 1.000 suara otomatis masuk prioritas audiensi.'],
@@ -326,8 +317,12 @@ export default function Aspirasi() {
   const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [form, setForm] = useState(false);
-  const [theming, setTheming] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [form, setForm] = useState(() => searchParams.get('form') === 'baru');
+  useEffect(() => {
+    if (searchParams.has('form')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
+  const [switching, setSwitching] = useState(false);
   const [toast, setToast] = useState({ m: '', show: false });
   const [mine, setMine] = useState(() => load(KEY, []));
   const [voted, setVoted] = useState(() => load(VKEY, {}));
@@ -342,7 +337,11 @@ export default function Aspirasi() {
   });
 
   const showToast = (m) => { setToast({ m, show: true }); clearTimeout(toastRef.current); toastRef.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2400); };
-  const toggleTheme = () => { setTheming(true); setDark((d) => !d); setTimeout(() => setTheming(false), 650); };
+  const toggleTheme = () => {
+    setSwitching(true);
+    setDark((d) => !d);
+    requestAnimationFrame(() => requestAnimationFrame(() => setSwitching(false)));
+  };
 
   useEffect(() => {
     const add = (href, id) => {
@@ -390,7 +389,7 @@ export default function Aspirasi() {
   }, []);
   useEffect(() => { document.body.style.overflow = loading || menu || form ? 'hidden' : ''; }, [loading, menu, form]);
 
-  const all = [...mine, ...SEED];
+  const all = mine;
   const list = all
     .filter((a) => (cat === CATS[0] || a.cat === cat) && (!st || a.status === st) && (!q.trim() || `${a.title} ${a.desc} ${a.cat}`.toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => sort === 'baru' ? b.at - a.at : sort === 'kuota' ? (b.votes + !!voted[b.id]) / QUOTA - (a.votes + !!voted[a.id]) / QUOTA : (b.votes + !!voted[b.id]) - (a.votes + !!voted[a.id]));
@@ -410,7 +409,7 @@ export default function Aspirasi() {
   const resetFilter = () => { setQ(''); setSt(''); setCat(CATS[0]); };
 
   return (
-    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${theming ? 'theming' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
+    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
       <style>{CSS}{EXTRA}</style>
       <div className="page-bg" aria-hidden="true" />
 
@@ -437,10 +436,6 @@ export default function Aspirasi() {
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle dark={dark} onToggle={toggleTheme} />
-            <div className="hidden sm:flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full">
-              <div className="w-8 h-8 rounded-full ring-2 ring-emerald-200 bg-emerald-700 text-white font-bold text-xs flex items-center justify-center">MR</div>
-              <div className="hidden lg:flex flex-col leading-tight"><span className="text-sm font-semibold">M. Rayhan S.</span><span className="text-[11px] text-emerald-700 flex items-center gap-1"><Ic n="verified" fill className="!text-[12px]" />Terverifikasi</span></div>
-            </div>
             <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all"><Ic n="menu" className="!text-[24px]" /></button>
           </div>
         </header>
@@ -474,7 +469,7 @@ export default function Aspirasi() {
                 <a href="#alur" className="ripple inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"><Ic n="route" />Lihat Alur Proses</a>
               </div>
               <div className="mt-7 pt-5 border-t border-white/15 grid grid-cols-3 gap-2 sm:gap-3">
-                {[['how_to_vote', 128 + mine.length, 'Aspirasi Aktif'], ['forum', 42, 'Tahap Audiensi'], ['task_alt', 89, 'Direalisasikan']].map(([ic, n, l]) => (
+                {[['how_to_vote', mine.length, 'Aspirasi Dikirim'], ['thumb_up', Object.keys(voted).length, 'Dukungan Diberikan'], ['category', new Set(mine.map((m) => m.cat)).size, 'Kategori Terisi']].map(([ic, n, l]) => (
                   <div key={l} className="rounded-xl bg-black/15 border border-white/10 px-2.5 sm:px-4 py-3 hover:bg-black/25 transition-colors">
                     <Ic n={ic} fill className="!text-[18px] text-emerald-200" /><div className={`${go} text-lg sm:text-2xl font-bold leading-tight`}><Counter to={n} /></div><div className="text-[10px] sm:text-xs text-emerald-100/75">{l}</div>
                   </div>
@@ -498,7 +493,7 @@ export default function Aspirasi() {
                 {list.map((a, i) => <Card key={a.id} a={a} index={i} voted={!!voted[a.id]} fresh={a.id === newId} onVote={vote} />)}
               </div>
             ) : (
-              <div className="text-center py-14 bg-white border border-dashed border-slate-300 rounded-2xl"><Ic n="search_off" className="!text-[44px] text-slate-300" /><p className="mt-2 font-semibold">Tidak ada aspirasi yang cocok</p><p className="text-sm text-slate-500">Coba kata kunci lain atau tulis aspirasimu sendiri.</p><button onClick={resetFilter} className="ripple mt-4 px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 active:scale-95 transition-all">Reset filter</button></div>
+              <div className="text-center py-14 bg-white border border-dashed border-slate-300 rounded-2xl"><Ic n="search_off" className="!text-[44px] text-slate-300" /><p className="mt-2 font-semibold">{all.length ? 'Tidak ada aspirasi yang cocok' : 'Belum ada aspirasi'}</p><p className="text-sm text-slate-500">{all.length ? 'Coba kata kunci lain atau tulis aspirasimu sendiri.' : 'Jadilah yang pertama menulis aspirasi.'}</p><button onClick={all.length ? resetFilter : () => setForm(true)} className="ripple mt-4 px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 active:scale-95 transition-all">{all.length ? 'Reset filter' : 'Tulis aspirasi'}</button></div>
             )}
           </section>
 

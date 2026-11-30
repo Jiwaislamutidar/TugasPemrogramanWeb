@@ -52,7 +52,7 @@ const CSS = `
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 .kd a,.kd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kd :focus-visible{outline:2px solid #10b981;outline-offset:2px}
-.theming,.theming *{transition:background-color .5s ease,color .5s ease,border-color .5s ease!important}
+.kd-switch,.kd-switch *{transition:none!important}
 .page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;
  background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.28),transparent 65%),
  radial-gradient(720px circle at 88% calc(100% - var(--p,0)*100%),rgba(52,211,153,.24),transparent 65%),
@@ -139,12 +139,23 @@ const NAV = [
   { label: 'Aspirasi', href: ROUTES.aspirasi },
 ];
 
-const ASPIRASI = [
-  { id: 1, cat: 'Fasilitas & Sarpras', tag: 'Keamanan & Sarpras', title: 'Revitalisasi Penerangan & Penambahan CCTV Parkiran Motor FTI', desc: 'Sering terjadi kehilangan helm dan kondisi gelap setelah pukul 18:30 WIB di lorong parkir belakang gedung. Diperlukan penambahan 6 tiang lampu LED & kamera pengawas.', votes: 840, pct: 84 },
-  { id: 2, cat: 'Fasilitas & Sarpras', tag: 'Fasilitas Kampus', title: 'Penambahan Stopkontak & Akses Daya di Selasar Gedung GKB', desc: 'Tingginya aktivitas pengerjaan tugas laptop mandiri di lorong lantai 2 dan 3 menimbulkan kabel berantakan yang membahayakan lintasan pejalan kaki.', votes: 962, pct: 96 },
-  { id: 3, cat: 'Akademik & Perkuliahan', tag: 'Akademik & Teknologi', badge: 'Evaluasi UPT TIK', title: 'Optimasi Bandwidth Eduroam & Hotspot Area Kantin dan Gazebo', desc: 'Sinyal WiFi sering terputus pada jam sibuk perkuliahan (11:00-14:00) yang menghambat akses materi daring dan ujian kuis responsif mahasiswa.', votes: 784, pct: 78 },
-];
-const CATS = ['Semua Kategori', 'Fasilitas & Sarpras', 'Akademik & Perkuliahan', 'Keamanan', 'Kesejahteraan'];
+const LF_KEY = 'kampusmart-lostfound';
+const AS_KEY = 'ks-aspirasi';
+const AS_VOTE_KEY = 'ks-aspirasi-vote';
+const QUOTA = 1000;
+const CATS = ['Semua Kategori', 'Fasilitas & Sarpras', 'Akademik & Perkuliahan', 'Keamanan & Parkir', 'Layanan Digital & IT', 'Kesejahteraan & Finansial'];
+const JENIS_ICON = { kartu: 'badge', kunci: 'key', elektronik: 'smartphone', laptop: 'laptop_mac', tas: 'backpack', pakaian: 'checkroom', buku: 'menu_book', botol: 'local_drink', lain: 'category' };
+const STATUS = { voting: 'PENGUMPULAN SUARA', audiensi: 'TAHAP AUDIENSI', disetujui: 'DISETUJUI DEKANAT', selesai: 'SELESAI' };
+
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const ago = (t) => {
+  const m = Math.floor((Date.now() - t) / 6e4);
+  if (m < 1) return 'Baru saja';
+  if (m < 60) return `${m} menit lalu`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} jam lalu`;
+  return `${Math.floor(h / 24)} hari lalu`;
+};
 
 const FAQ = [
   ['key', 'Bagaimana cara menemukan barang yang hilang?', 'Tunggu orang lain menemukan dan menguhubungi melalui WhatsApp atau cek secara berkala halaman penemuan barang'],
@@ -168,10 +179,12 @@ export default function Homepage() {
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [cat, setCat] = useState('Semua Kategori');
-  const [voted, setVoted] = useState({});
+  const [items] = useState(() => load(LF_KEY, []).filter((i) => !/^s\d+$/.test(i.id)));
+  const [asp] = useState(() => load(AS_KEY, []));
+  const [voted, setVoted] = useState(() => load(AS_VOTE_KEY, {}));
   const [faq, setFaq] = useState(null);
   const [toast, setToast] = useState({ m: '', show: false });
-  const [theming, setTheming] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [saran, setSaran] = useState({ nama: '', email: '', kategori: '', pesan: '' });
   const [saranErr, setSaranErr] = useState({});
   const [dark, setDark] = useState(() => {
@@ -185,9 +198,9 @@ export default function Homepage() {
     toastRef.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2200);
   };
   const toggleTheme = () => {
-    setTheming(true);
+    setSwitching(true);
     setDark((d) => !d);
-    setTimeout(() => setTheming(false), 650);
+    requestAnimationFrame(() => requestAnimationFrame(() => setSwitching(false)));
   };
 
   useEffect(() => {
@@ -248,7 +261,16 @@ export default function Homepage() {
 
   useEffect(() => { document.body.style.overflow = loading || menu ? 'hidden' : ''; }, [loading, menu]);
 
-  const list = ASPIRASI.filter((a) => cat === 'Semua Kategori' || a.cat === cat);
+  useEffect(() => { try { localStorage.setItem(AS_VOTE_KEY, JSON.stringify(voted)); } catch (e) {} }, [voted]);
+
+  const score = (a) => a.votes + (voted[a.id] ? 1 : 0);
+  const today = new Date().toDateString();
+  const todayCount = items.filter((i) => new Date(i.createdAt).toDateString() === today).length;
+  const aspToday = asp.filter((a) => new Date(a.at).toDateString() === today).length;
+  const feed = [...items].sort((x, y) => y.createdAt - x.createdAt).slice(0, 3);
+  const recentAsp = [...asp].sort((x, y) => y.at - x.at).slice(0, 3);
+  const totalVotes = asp.reduce((n, a) => n + score(a), 0);
+  const list = asp.filter((a) => cat === 'Semua Kategori' || a.cat === cat).sort((x, y) => score(y) - score(x)).slice(0, 6);
   const go = 'font-[Sora]';
 
   const setS = (k, v) => { setSaran((p) => ({ ...p, [k]: v })); setSaranErr((p) => ({ ...p, [k]: '' })); };
@@ -275,7 +297,7 @@ export default function Homepage() {
   };
 
   return (
-    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${theming ? 'theming' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
+    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
       <style>{CSS}</style>
       <div className="page-bg" aria-hidden="true" />
 
@@ -296,12 +318,7 @@ export default function Homepage() {
       <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
-             <img
-    src="/unpam.jpg"
-    alt="Logo Unpam"
-    className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300"
-  />
-
+            <img src="/unpam.jpg" alt="Logo Unpam" className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300" />
             <span className={`${go} text-lg sm:text-xl font-bold text-emerald-800 tracking-tight`}>KampuSmart</span>
           </A>
 
@@ -313,13 +330,6 @@ export default function Homepage() {
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle dark={dark} onToggle={toggleTheme} />
-            <button className="ripple hidden sm:flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full hover:bg-emerald-600/10 active:scale-95 transition-all duration-300 text-left">
-              <div className="w-8 h-8 rounded-full ring-2 ring-emerald-200 bg-emerald-700 text-white font-bold text-xs flex items-center justify-center">MR</div>
-              <div className="hidden lg:flex flex-col leading-tight">
-                <span className="text-sm font-semibold">M. Rayhan S.</span>
-                <span className="text-[11px] text-emerald-700 flex items-center gap-1"><Ic n="verified" fill className="!text-[12px]" />Terverifikasi</span>
-              </div>
-            </button>
             <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all">
               <Ic n="menu" className="!text-[24px]" />
             </button>
@@ -348,7 +358,7 @@ export default function Homepage() {
 
       <main className="flex-1">
         <section className="relative overflow-hidden min-h-[100svh] flex items-center pt-24 pb-6 md:pt-28 md:pb-8">
-          <img src="/kampus.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
+          <img src="/kampus.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-top" />
           <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-emerald-950/55 to-emerald-950/85" />
           <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-8 flex flex-col items-center text-center">
             <h1 className={`anim-up ${go} text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15] max-w-4xl text-white`} style={{ animationDelay: '.08s' }}>
@@ -356,20 +366,15 @@ export default function Homepage() {
             </h1>
 
             <div className="anim-up w-full max-w-3xl mt-6 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xl shadow-emerald-900/5 text-left" style={{ animationDelay: '.18s' }}>
-              <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Ic n="explore" /></div>
-                  <div>
-                    <h2 className="font-bold text-sm sm:text-base">Pusat Navigasi & Akses Layanan Terpadu</h2>
-                  </div>
-                </div>
-
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Ic n="explore" /></div>
+                <h2 className="font-bold text-sm sm:text-base">Pusat Navigasi & Akses Layanan Terpadu</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { href: ROUTES.lostFound, icon: 'manage_search', dark: false, title: 'Direktori Lost & Found', cta: 'Buka Direktori', desc: 'Cek barang hilang dan yang ditemukan.', m2: '12 Kasus Hari Ini' },
-                  { href: ROUTES.aspirasi, icon: 'campaign', dark: true, title: 'Portal Aspirasi & Advokasi', cta: 'Suarakan Aspirasi', desc: 'Laporkan dan dukung laporan lain.', m2: '3 Agenda Aktif' },
+                  { href: ROUTES.lostFound, icon: 'manage_search', dark: false, title: 'Direktori Lost & Found', cta: 'Buka Direktori', desc: 'Cek barang hilang dan yang ditemukan.', m2: `${todayCount} Kasus Hari Ini` },
+                  { href: ROUTES.aspirasi, icon: 'campaign', dark: true, title: 'Portal Aspirasi & Advokasi', cta: 'Suarakan Aspirasi', desc: 'Laporkan dan dukung laporan lain.', m2: `${asp.length} Aspirasi Aktif` },
                 ].map((c) => (
                   <A key={c.title} href={c.href} className="ripple group flex flex-col gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-emerald-500 hover:shadow-xl hover:-translate-y-1 active:scale-[.98] transition-all duration-300">
                     <div className="flex items-center justify-between">
@@ -380,21 +385,17 @@ export default function Homepage() {
                       <h3 className={`${go} font-bold text-lg`}>{c.title}</h3>
                       <p className="text-sm text-slate-500 mt-1 leading-relaxed">{c.desc}</p>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-700 mt-auto pt-1">
-                      <span className="flex items-center gap-1"><Ic n={c.mi} className="!text-[14px]" />{c.m1}</span>
-                      <span className="text-slate-500">{c.m2}</span>
-                    </div>
+                    <div className="flex justify-end text-[11px] font-semibold text-slate-500 mt-auto pt-1">{c.m2}</div>
                   </A>
                 ))}
               </div>
-
             </div>
 
             <div className="anim-up grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl mt-3" style={{ animationDelay: '.28s' }}>
               {[
-                { i: 'fmd_bad', c: 'bg-red-50 text-red-600', t: 'Lapor Kehilangan', d: 'Buat laporan dan tunggu orang menemukan', h: ROUTES.lostFound },
-                { i: 'handshake', c: 'bg-emerald-100 text-emerald-800', t: 'Laporkan Temuan', d: 'Isi form dan tunggu pemilik menghubungi', h: ROUTES.lostFound },
-                { i: 'rate_review', c: 'bg-teal-50 text-teal-700', t: 'Tulis Aspirasi Baru', d: 'Kawal suara hingga audiensi', h: ROUTES.aspirasi },
+                { i: 'fmd_bad', c: 'bg-red-50 text-red-600', t: 'Lapor Kehilangan', d: 'Buat laporan dan tunggu orang menemukan', h: `${ROUTES.lostFound}?form=hilang` },
+                { i: 'handshake', c: 'bg-emerald-100 text-emerald-800', t: 'Laporkan Temuan', d: 'Isi form dan tunggu pemilik menghubungi', h: `${ROUTES.lostFound}?form=temuan` },
+                { i: 'rate_review', c: 'bg-teal-50 text-teal-700', t: 'Tulis Aspirasi Baru', d: 'Kawal suara hingga audiensi', h: `${ROUTES.aspirasi}?form=baru` },
               ].map((q) => (
                 <A key={q.t} href={q.h} className="ripple group p-3.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:shadow-lg hover:-translate-y-1 active:scale-[.97] transition-all duration-300 flex items-center gap-3 text-left">
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 ${q.c}`}><Ic n={q.i} fill className="!text-[20px]" /></div>
@@ -421,30 +422,36 @@ export default function Homepage() {
                 <div className={`${cardBase} p-5 sm:p-6 h-full flex flex-col`}>
                   <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-5">
                     <div className="flex items-center gap-2.5"><div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center"><Ic n="inventory_2" className="!text-[20px]" /></div><h3 className="font-bold">Live Feed Pemulihan Barang</h3></div>
-                    <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold whitespace-nowrap">12 Kasus Hari Ini</span>
+                    <span className="text-xs text-emerald-700 font-semibold whitespace-nowrap">{todayCount} Kasus Hari Ini</span>
                   </div>
-                  <div className="space-y-3">
-                    {[
-                      { i: 'badge', c: 'bg-red-50 text-red-600', b: 'DICARI', bc: 'bg-red-100 text-red-700', t: '10 menit lalu', n: 'Kartu Tanda Mahasiswa (KTM) Budi Santoso', l: 'location_on', ld: 'Terakhir terlihat di Kantin Pusat GKB', ai: 'AI Match: 92%', a: 'Lihat Detail' },
-                      { i: 'key', c: 'bg-emerald-100 text-emerald-800', b: 'DI POS SATPAM', bc: 'bg-emerald-100 text-emerald-800', t: '35 menit lalu', n: 'Kunci Kontak Honda Vario Hitam (Gantungan Biru)', l: 'shield', ld: 'Disimpan di Pos Satpam Gerbang Utama', ai: 'AI Match: 98%', a: 'Klaim Hak Milik' },
-                      { i: 'laptop_mac', c: 'bg-slate-100 text-slate-600', b: 'TERVERIFIKASI & DIKEMBALIKAN', bc: 'bg-emerald-100 text-emerald-800', t: '1 jam lalu', n: 'Laptop ASUS Vivobook 14 Grey', l: 'location_on', ld: 'Diserahkan ke Mahasiswa Informatika (NIM 21xxx)', ai: 'Selesai 100%', a: 'Berita Acara #882' },
-                    ].map((f) => (
-                      <div key={f.n} className="group p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 hover:translate-x-1 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-start gap-3.5 min-w-0">
-                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300 ${f.c}`}><Ic n={f.i} /></div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${f.bc}`}>{f.b}</span><span className="text-xs text-slate-400">{f.t}</span></div>
-                            <h4 className="text-sm font-semibold mt-1">{f.n}</h4>
-                            <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5"><Ic n={f.l} className="!text-[15px]" />{f.ld}</p>
+                  {feed.length ? (
+                    <div className="space-y-3">
+                      {feed.map((f) => {
+                        const lost = f.type === 'hilang';
+                        return (
+                          <div key={f.id} className="group p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 hover:translate-x-1 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-start gap-3.5 min-w-0">
+                              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300 ${lost ? 'bg-red-50 text-red-600' : 'bg-emerald-100 text-emerald-800'}`}><Ic n={JENIS_ICON[f.jenis] || 'category'} /></div>
+                              <div className="min-w-0">
+                                <span className={`text-[10px] font-bold ${lost ? 'text-red-600' : 'text-emerald-700'}`}>{lost ? 'DICARI' : 'DITEMUKAN'}</span>
+                                <h4 className="text-sm font-semibold mt-1">{f.nama}</h4>
+                                <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5"><Ic n="location_on" className="!text-[15px]" />{f.lokasi}</p>
+                              </div>
+                            </div>
+                            <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
+                              <span className="text-xs text-slate-400">{ago(f.createdAt)}</span>
+                              <A href={ROUTES.lostFound} className="text-xs text-emerald-700 font-semibold hover:underline underline-offset-4 active:scale-95 transition">Lihat Detail</A>
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
-                          <span className="text-xs px-2 py-1 rounded-md bg-teal-50 text-teal-700 font-bold flex items-center gap-1"><Ic n="psychology" className="!text-[14px]" />{f.ai}</span>
-                          <A href={ROUTES.lostFound} onClick={(e) => { e.preventDefault(); navigate(ROUTES.lostFound); }} className="text-xs text-emerald-700 font-semibold hover:underline underline-offset-4 active:scale-95 transition">{f.a}</A>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center">
+                      <p className="font-semibold text-sm">Belum ada laporan barang</p>
+                      <A href={`${ROUTES.lostFound}?form=hilang`} className="inline-block mt-2 text-sm font-semibold text-emerald-700 hover:underline underline-offset-4">Buat laporan pertama</A>
+                    </div>
+                  )}
                   <A href={ROUTES.lostFound} onClick={(e) => { e.preventDefault(); navigate(ROUTES.lostFound); }} className="group mt-auto pt-6 flex items-center justify-center gap-1.5 text-sm font-semibold text-emerald-800 hover:text-emerald-700 active:scale-95 transition">
                     Buka Seluruh Direktori Temuan Barang<Ic n="north_east" className="!text-[16px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </A>
@@ -455,23 +462,28 @@ export default function Homepage() {
                 <div className={`${cardBase} p-5 sm:p-6 h-full flex flex-col`}>
                   <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-5">
                     <div className="flex items-center gap-2.5"><div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center"><Ic n="campaign" className="!text-[20px]" /></div><h3 className="font-bold">Aktivitas Aspirasi & Respons Kampus</h3></div>
-                    <span className="hidden sm:inline text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold whitespace-nowrap">Tindak Lanjut Dekanat</span>
+                    <span className="hidden sm:inline text-xs text-emerald-700 font-semibold whitespace-nowrap">{aspToday} Aspirasi Hari Ini</span>
                   </div>
-                  <div className="space-y-3">
-                    {[
-                      { b: 'AUDIENSI JUMAT INI', bc: 'bg-emerald-100 text-emerald-800', t: 'Update 12 menit lalu', n: 'Pengadaan Kursi Baca Ergonomis Perpustakaan Lt. 3', d: 'Didukung 420+ mahasiswa. BEM & Kepala Perpustakaan menjadwalkan pembahasan spesifikasi Jumat, 10:00 WIB.', foot: [['groups', '428 Mahasiswa Mendukung'], ['', 'Target 500 Suara']] },
-                      { b: 'DISETUJUI DEKANAT', bc: 'bg-emerald-100 text-emerald-800', t: 'Hari ini 09:30', n: 'Penerangan LED & CCTV Baru di Parkiran Barat', d: 'Surat Keputusan Sarpras No. 41/SP/2025 telah diterbitkan. Tim teknis memulai instalasi kabel lampu 75% selesai.', bar: 75 },
-                      { b: 'PROSES TENDER BIRO SARPRAS', bc: 'bg-amber-100 text-amber-700', t: 'Kemarin', n: 'Instalasi Stasiun Refill Air Minum Higienis GKB', d: 'Pengujian kualitas air numur bor telah disetujui lab teknik lingkungan. Vendor water dispenser tahap final.', foot: [['account_balance', 'Biro Sarpras Kampus'], ['', 'Pantau Milestone']] },
-                    ].map((s) => (
-                      <div key={s.n} className="p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 hover:translate-x-1 transition-all duration-300">
-                        <div className="flex items-center justify-between gap-2 mb-2"><span className={`px-2 py-0.5 rounded text-[10px] font-bold ${s.bc}`}>{s.b}</span><span className="text-xs text-slate-400">{s.t}</span></div>
-                        <h4 className="text-sm font-semibold">{s.n}</h4>
-                        <p className="text-xs text-slate-500 mt-1 leading-relaxed">{s.d}</p>
-                        {s.bar && (<div className="mt-3 flex items-center gap-3"><div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${s.bar}%` }} /></div><span className="text-xs font-bold text-emerald-700">{s.bar}% Pengerjaan</span></div>)}
-                        {s.foot && (<div className="mt-3 flex items-center justify-between text-xs font-semibold"><span className="text-emerald-700 flex items-center gap-1">{s.foot[0][0] && <Ic n={s.foot[0][0]} className="!text-[15px]" />}{s.foot[0][1]}</span><span className="text-slate-500">{s.foot[1][1]}</span></div>)}
-                      </div>
-                    ))}
-                  </div>
+                  {recentAsp.length ? (
+                    <div className="space-y-3">
+                      {recentAsp.map((r) => {
+                        const pct = Math.min(100, Math.round(score(r) / (QUOTA / 100)));
+                        return (
+                          <div key={r.id} className="p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 hover:translate-x-1 transition-all duration-300">
+                            <div className="flex items-center justify-between gap-2 mb-2"><span className="text-[10px] font-bold text-emerald-700">{STATUS[r.status] || STATUS.voting}</span><span className="text-xs text-slate-400">{ago(r.at)}</span></div>
+                            <h4 className="text-sm font-semibold">{r.title}</h4>
+                            <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">{r.desc}</p>
+                            <div className="mt-3 flex items-center gap-3"><div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} /></div><span className="text-xs font-bold text-emerald-700">{pct}% Terkumpul</span></div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center">
+                      <p className="font-semibold text-sm">Belum ada aspirasi</p>
+                      <A href={`${ROUTES.aspirasi}?form=baru`} className="inline-block mt-2 text-sm font-semibold text-emerald-700 hover:underline underline-offset-4">Tulis aspirasi pertama</A>
+                    </div>
+                  )}
                   <A href={ROUTES.aspirasi} className="group mt-auto pt-6 flex items-center justify-center gap-1.5 text-sm font-semibold text-emerald-800 hover:text-emerald-700 active:scale-95 transition">
                     Buka Seluruh Aspirasi Terbuka<Ic n="north_east" className="!text-[16px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </A>
@@ -479,21 +491,6 @@ export default function Homepage() {
               </Reveal>
             </div>
 
-            <Reveal className="mt-8">
-              <div className="rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-700 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center gap-6 text-white shadow-lg">
-                <div className="flex items-start gap-4 flex-1">
-                  <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><Ic n="notifications_active" /></div>
-                  <div>
-                    <h3 className={`${go} text-xl font-bold`}>Kehilangan atau menemukan barang berharga di area kampus?</h3>
-                    <p className="text-emerald-100/85 text-sm mt-1.5">Segera buat laporan resmi untuk dicocokkan otomatis oleh AI Match dan disinkronkan secara langsung ke inventaris seluruh pos satpam kampus.</p>
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <A href={ROUTES.lostFound} onClick={(e) => { e.preventDefault(); navigate(ROUTES.lostFound); }} className="ripple inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 text-emerald-950 font-semibold text-sm hover:bg-emerald-300 hover:shadow-lg hover:-translate-y-0.5 active:scale-[.97] transition-all duration-300"><Ic n="add_circle" fill className="!text-[18px]" />Laporkan barang mu yang hilang</A>
-                  <A href={ROUTES.lostFound} onClick={(e) => { e.preventDefault(); navigate(ROUTES.lostFound); }} className="ripple inline-flex items-center justify-center px-5 py-3 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 hover:-translate-y-0.5 active:scale-[.97] transition-all duration-300">Laporkan barang yang ditemukan</A>
-                </div>
-              </div>
-            </Reveal>
           </div>
         </section>
 
@@ -521,14 +518,13 @@ export default function Homepage() {
                     <div key={a.id} className="anim-up" style={{ animationDelay: `${i * 90}ms` }}>
                       <article className={`${cardBase} p-5 flex flex-col gap-4 h-full`}>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">{a.tag}</span>
-                          {a.badge && <span className="text-[10px] font-bold uppercase text-emerald-700">{a.badge}</span>}
+                          <span className="text-[11px] font-semibold text-slate-500">{a.cat}</span>
                         </div>
                         <h3 className={`${go} font-bold text-lg leading-snug`}>{a.title}</h3>
                         <p className="text-sm text-slate-500 leading-relaxed">{a.desc}</p>
                         <div className="mt-auto">
-                          <div className="flex justify-between text-xs font-semibold mb-1.5"><span className="text-slate-500">Dukungan: {count.toLocaleString('id-ID')} dari 1.000 Suara</span><span className="text-emerald-700">{a.pct}%</span></div>
-                          <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-700 transition-all duration-1000" style={{ width: `${a.pct + (on ? 0.1 : 0)}%` }} /></div>
+                          <div className="flex justify-between text-xs font-semibold mb-1.5"><span className="text-slate-500">Dukungan: {count.toLocaleString('id-ID')} dari 1.000 Suara</span><span className="text-emerald-700">{Math.min(100, Math.round(count / (QUOTA / 100)))}%</span></div>
+                          <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-700 transition-all duration-1000" style={{ width: `${Math.min(100, count / (QUOTA / 100))}%` }} /></div>
                         </div>
                         <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                           <button onClick={() => { setVoted((v) => ({ ...v, [a.id]: !v[a.id] })); showToast(on ? 'Dukungan dibatalkan' : 'Dukunganmu berhasil dicatat'); }} aria-pressed={on}
@@ -546,7 +542,7 @@ export default function Homepage() {
               <div key={cat} className="anim-up text-center py-14 rounded-2xl border border-dashed border-slate-300 bg-white/60">
                 <Ic n="inbox" className="!text-[40px] text-slate-300" />
                 <p className="font-semibold mt-2">Belum ada aspirasi di kategori ini</p>
-                <A href={ROUTES.aspirasi} className="inline-block mt-3 text-sm font-semibold text-emerald-700 hover:underline underline-offset-4 active:scale-95 transition">Jadilah yang pertama menulis aspirasi</A>
+                <A href={`${ROUTES.aspirasi}?form=baru`} className="inline-block mt-3 text-sm font-semibold text-emerald-700 hover:underline underline-offset-4 active:scale-95 transition">Jadilah yang pertama menulis aspirasi</A>
               </div>
             )}
 
@@ -595,9 +591,9 @@ export default function Homepage() {
                 <p className="text-sm text-slate-500 mt-2 max-w-xl mx-auto">Statistik agregat real-time seluruh aktivitas operasional perlindungan barang dan advokasi mahasiswa tahun akademik 2024/2025.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
                   {[
-                    ['inventory_2', 100, '+', 'Barang Dikembalikan', '96% Success Rate Temuan'],
-                    ['how_to_vote', 50, '+', 'Aspirasi Terkirim', 'Dibaca Oleh Sarpras'],
-                    ['verified', 24000, '+', 'Mahasiswa Unpam Menggunakan', 'Pengguna Aktif Terverifikasi'],
+                    ['inventory_2', items.length, '', 'Laporan Barang', 'Hilang dan ditemukan'],
+                    ['how_to_vote', asp.length, '', 'Aspirasi Terkirim', 'Dari mahasiswa'],
+                    ['verified', totalVotes, '', 'Total Dukungan', 'Suara pada semua aspirasi'],
                   ].map(([i, n, s, l, sub]) => (
                     <div key={l} className="group p-6 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-emerald-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                       <Ic n={i} fill className="text-emerald-700 !text-[22px] group-hover:scale-125 transition-transform duration-300" />

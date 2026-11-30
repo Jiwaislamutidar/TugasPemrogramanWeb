@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 const A = ({ href, ...p }) =>
   href?.startsWith('/') ? <Link to={href} {...p} /> : <a href={href} {...p} />;
@@ -17,13 +17,6 @@ const CATS = [
 const catOf = (id) => CATS.find((c) => c[0] === id) || CATS[CATS.length - 1];
 const COLORS = { Hitam: '#111827', Putih: '#f8fafc', 'Abu-abu': '#94a3b8', Biru: '#2563eb', Merah: '#dc2626', Hijau: '#16a34a', Coklat: '#92400e', Kuning: '#eab308', Pink: '#ec4899', Lainnya: 'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#a855f7,#ef4444)' };
 
-const NOW = Date.now();
-const SEED = [
-  { id: 's1', type: 'temuan', jenis: 'kunci', nama: 'Kunci Motor Honda Vario', warna: 'Hitam', ciri: 'Gantungan boneka karakter Pikachu, kunci kontak remoteless (smart key).', lokasi: 'Parkiran belakang Gedung FTI', gambar: null, wa: '628123456789', createdAt: NOW - 35 * 60e3 },
-  { id: 's2', type: 'hilang', jenis: 'kartu', nama: 'KTM & Dompet Lipat Budi Santoso', warna: 'Coklat', ciri: 'Dompet kulit cokelat merk Baellerry berisi KTM dan kartu e-money.', lokasi: 'Meja kantin pusat Lt. 1 dekat kasir', gambar: null, wa: '628123456789', createdAt: NOW - 2 * 3600e3 },
-  { id: 's3', type: 'temuan', jenis: 'laptop', nama: 'Laptop ASUS VivoBook 14', warna: 'Abu-abu', ciri: 'Ada stiker GitHub & Figma di cover depan, charger bawaan dalam sleeve abu gelap.', lokasi: 'Meja coworking Perpustakaan Lt. 2', gambar: null, wa: '628123456789', createdAt: NOW - 3 * 3600e3 },
-  { id: 's4', type: 'hilang', jenis: 'botol', nama: 'Tumbler Hydro Flask 32oz Lilac', warna: 'Lainnya', ciri: 'Lecet sedikit di bagian bawah, tutup hitam dengan strap silikon orisinal.', lokasi: 'Ruang Kuliah Bersama 304 Gedung GKB', gambar: null, wa: '628123456789', createdAt: NOW - 26 * 3600e3 },
-];
 
 const normalizeWa = (raw) => {
   let d = String(raw).replace(/\D/g, '');
@@ -71,7 +64,12 @@ const compress = (src, max = 900) => new Promise((res) => {
 
 function useLocalStorage(key, initial) {
   const [value, setValue] = useState(() => {
-    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : initial; } catch (e) { return initial; }
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return initial;
+      const data = JSON.parse(raw);
+      return Array.isArray(data) ? data.filter((i) => !/^s\d+$/.test(i.id)) : data;
+    } catch (e) { return initial; }
   });
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -120,7 +118,7 @@ const CSS = `
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 .kd a,.kd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kd :focus-visible{outline:2px solid #10b981;outline-offset:2px}
-.theming,.theming *{transition:background-color .5s ease,color .5s ease,border-color .5s ease!important}
+.kd-switch,.kd-switch *{transition:none!important}
 .page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;
  background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.28),transparent 65%),
  radial-gradient(720px circle at 88% calc(100% - var(--p,0)*100%),rgba(52,211,153,.24),transparent 65%),
@@ -245,7 +243,7 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
     if (f.lokasi.trim().length < 3) n.lokasi = lost ? 'Isi lokasi terakhir barang terlihat' : 'Isi lokasi barang ditemukan';
     if (!validWa(wa)) n.wa = 'Nomor WhatsApp tidak valid (contoh: 081234567890)';
     setErr(n);
-    if (Object.keys(n).length) { window.alert('Form belum lengkap. Periksa kolom yang ditandai merah.'); return; }
+    if (Object.keys(n).length) return;
     onSubmit({ type: mode, jenis: f.jenis, nama: f.nama.trim(), warna: f.warna, ciri: f.ciri.trim(), lokasi: f.lokasi.trim(), gambar: f.gambar, wa });
   };
 
@@ -390,11 +388,6 @@ function DetailView({ open, item, onClose, onDelete }) {
   if (!item) return null;
   const [, label, icon] = catOf(item.jenis);
   const lost = item.type === 'hilang';
-  const handleDelete = () => {
-    const alasan = window.prompt('Alasan menghapus laporan ini? (contoh: barang sudah ditemukan)', 'Barang sudah ditemukan');
-    if (alasan === null) return setSure(false);
-    onDelete(item.id, alasan.trim());
-  };
   return (
     <>
       <div className="relative h-56 sm:h-72 overflow-hidden rounded-t-3xl">
@@ -423,7 +416,7 @@ function DetailView({ open, item, onClose, onDelete }) {
         </A>
         <p className="text-[11px] text-slate-500 text-center mt-2">Tombol membuka WhatsApp. Verifikasi identitas sebelum serah terima, sebaiknya di Pos Satpam.</p>
         <div className="mt-4 flex justify-center">
-          <button type="button" onClick={() => (sure ? handleDelete() : setSure(true))} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold active:scale-95 transition-all duration-300 ${sure ? 'bg-red-600 text-white hover:bg-red-500' : 'text-red-600 hover:bg-red-50'}`}>
+          <button type="button" onClick={() => (sure ? onDelete(item.id) : setSure(true))} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold active:scale-95 transition-all duration-300 ${sure ? 'bg-red-600 text-white hover:bg-red-500' : 'text-red-600 hover:bg-red-50'}`}>
             <Ic n="delete" className="!text-[16px]" />{sure ? 'Klik lagi untuk menghapus laporan' : 'Hapus laporan ini'}
           </button>
         </div>
@@ -435,21 +428,28 @@ function DetailView({ open, item, onClose, onDelete }) {
 export default function PageLostFound() {
   const rootRef = useRef(null);
   const toastRef = useRef(null);
-  const [items, setItems, storageFailed] = useLocalStorage(STORAGE_KEY, SEED);
+  const [items, setItems, storageFailed] = useLocalStorage(STORAGE_KEY, []);
   const [tab, setTab] = useState('semua');
   const [q, setQ] = useState('');
   const [fJenis, setFJenis] = useState('');
   const [fWarna, setFWarna] = useState('');
   const [sort, setSort] = useState('baru');
   const [limit, setLimit] = useState(12);
-  const [form, setForm] = useState({ open: false, mode: 'hilang' });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [form, setForm] = useState(() => {
+    const p = searchParams.get('form');
+    return { open: p === 'hilang' || p === 'temuan', mode: p === 'temuan' ? 'temuan' : 'hilang' };
+  });
+  useEffect(() => {
+    if (searchParams.has('form')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [detail, setDetail] = useState({ open: false, item: null });
   const [newId, setNewId] = useState(null);
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [toast, setToast] = useState({ m: '', show: false });
-  const [theming, setTheming] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [loading, setLoading] = useState(true);
   const [hide, setHide] = useState(false);
   const [dark, setDark] = useState(() => {
@@ -462,7 +462,11 @@ export default function PageLostFound() {
     clearTimeout(toastRef.current);
     toastRef.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2400);
   };
-  const toggleTheme = () => { setTheming(true); setDark((d) => !d); setTimeout(() => setTheming(false), 650); };
+  const toggleTheme = () => {
+    setSwitching(true);
+    setDark((d) => !d);
+    requestAnimationFrame(() => requestAnimationFrame(() => setSwitching(false)));
+  };
 
   useEffect(() => { if (storageFailed) showToast('Penyimpanan browser penuh, laporan tidak tersimpan'); }, [storageFailed]);
 
@@ -561,10 +565,10 @@ export default function PageLostFound() {
     setTimeout(() => document.getElementById('daftar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   };
 
-  const removeItem = (id, alasan) => {
+  const removeItem = (id) => {
     setItems((prev) => prev.filter((i) => i.id !== id));
     setDetail((d) => ({ ...d, open: false }));
-    showToast(alasan ? `Laporan dihapus (${alasan})` : 'Laporan dihapus');
+    showToast('Laporan dihapus');
   };
 
   const resetFilter = () => { setTab('semua'); setQ(''); setFJenis(''); setFWarna(''); setSort('baru'); };
@@ -572,7 +576,7 @@ export default function PageLostFound() {
   const visible = filtered.slice(0, limit);
 
   return (
-    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${theming ? 'theming' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
+    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
       <style>{CSS}</style>
       <div className="page-bg" aria-hidden="true" />
 
@@ -602,13 +606,6 @@ export default function PageLostFound() {
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle dark={dark} onToggle={toggleTheme} />
-            <button className="ripple hidden sm:flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full hover:bg-emerald-600/10 active:scale-95 transition-all duration-300 text-left">
-              <div className="w-8 h-8 rounded-full ring-2 ring-emerald-200 bg-emerald-700 text-white font-bold text-xs flex items-center justify-center">MR</div>
-              <div className="hidden lg:flex flex-col leading-tight">
-                <span className="text-sm font-semibold">M. Rayhan S.</span>
-                <span className="text-[11px] text-emerald-700 flex items-center gap-1"><Ic n="verified" fill className="!text-[12px]" />Terverifikasi</span>
-              </div>
-            </button>
             <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all"><Ic n="menu" className="!text-[24px]" /></button>
           </div>
         </header>
