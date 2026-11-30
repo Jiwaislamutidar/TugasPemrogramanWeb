@@ -296,9 +296,12 @@ export default function Homepage() {
       <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
-            <div className="w-9 h-9 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300">
-              <Ic n="radar" fill className="!text-[20px]" />
-            </div>
+             <img
+    src="/unpam.jpg"
+    alt="Logo Unpam"
+    className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300"
+  />
+
             <span className={`${go} text-lg sm:text-xl font-bold text-emerald-800 tracking-tight`}>KampuSmart</span>
           </A>
 
