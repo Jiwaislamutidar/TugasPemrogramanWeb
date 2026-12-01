@@ -368,7 +368,7 @@ export default function Homepage() {
             <div className="anim-up w-full max-w-3xl mt-6 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xl shadow-emerald-900/5 text-left" style={{ animationDelay: '.18s' }}>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Ic n="explore" /></div>
-                <h2 className="font-bold text-sm sm:text-base">Pusat Navigasi & Akses Layanan Terpadu</h2>
+                <h2 className="font-bold text-sm sm:text-base">Pusat Navigasi dan fitur sistem</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -414,7 +414,6 @@ export default function Homepage() {
                 </div>
                 <h2 className={`${go} text-2xl md:text-3xl font-bold tracking-tight`}>Pusat Aktivitas Kampus Terkini</h2>
               </div>
-              <p className="text-sm text-slate-500 max-w-md">Pembaruan langsung serah terima barang di 18 pos sekuriti dan pergerakan advokasi aspirasi mahasiswa 5 menit terakhir.</p>
             </Reveal>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
@@ -493,76 +492,12 @@ export default function Homepage() {
 
           </div>
         </section>
-
-        <section className="py-12 md:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8">
-            <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
-              <div className="max-w-xl">
-                <span className="text-xs uppercase tracking-wider text-emerald-800 font-bold">Aspirasi Mahasiswa</span>
-                <h2 className={`${go} text-2xl md:text-3xl font-bold tracking-tight mt-1`}>Suara Mahasiswa Berdampak</h2>
-                <p className="text-sm text-slate-500 mt-2">Aspirasi mahasiswa dengan dukungan komunitas tertinggi akan diteruskan secara resmi ke Biro Sarana Prasarana dan Dekanat melalui BEM.</p>
-              </div>
-              <div className="flex gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto max-w-full [scrollbar-width:none]">
-                {CATS.map((c) => (
-                  <button key={c} onClick={() => setCat(c)} className={`ripple px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap active:scale-95 transition-all duration-300 ${cat === c ? 'bg-white text-emerald-800 font-semibold shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'}`}>{c}</button>
-                ))}
-              </div>
-            </Reveal>
-
-            {list.length ? (
-              <div key={cat} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {list.map((a, i) => {
-                  const on = !!voted[a.id];
-                  const count = a.votes + (on ? 1 : 0);
-                  return (
-                    <div key={a.id} className="anim-up" style={{ animationDelay: `${i * 90}ms` }}>
-                      <article className={`${cardBase} p-5 flex flex-col gap-4 h-full`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold text-slate-500">{a.cat}</span>
-                        </div>
-                        <h3 className={`${go} font-bold text-lg leading-snug`}>{a.title}</h3>
-                        <p className="text-sm text-slate-500 leading-relaxed">{a.desc}</p>
-                        <div className="mt-auto">
-                          <div className="flex justify-between text-xs font-semibold mb-1.5"><span className="text-slate-500">Dukungan: {count.toLocaleString('id-ID')} dari 1.000 Suara</span><span className="text-emerald-700">{Math.min(100, Math.round(count / (QUOTA / 100)))}%</span></div>
-                          <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-700 transition-all duration-1000" style={{ width: `${Math.min(100, count / (QUOTA / 100))}%` }} /></div>
-                        </div>
-                        <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-                          <button onClick={() => { setVoted((v) => ({ ...v, [a.id]: !v[a.id] })); showToast(on ? 'Dukungan dibatalkan' : 'Dukunganmu berhasil dicatat'); }} aria-pressed={on}
-                            className={`ripple inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold hover:-translate-y-0.5 hover:shadow-md active:scale-95 transition-all duration-300 ${on ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-300' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'}`}>
-                            <Ic n="thumb_up" fill={on} className={`!text-[18px] transition-transform duration-300 ${on ? '-rotate-12 scale-110' : ''}`} />Dukung Suara <b key={count} className="pop inline-block">{count.toLocaleString('id-ID')}</b>
-                          </button>
-                          <button aria-label="Bagikan" onClick={() => share(a)} className="ripple p-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-emerald-700 hover:rotate-12 active:scale-90 transition-all duration-300"><Ic n="share" className="!text-[20px]" /></button>
-                        </div>
-                      </article>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div key={cat} className="anim-up text-center py-14 rounded-2xl border border-dashed border-slate-300 bg-white/60">
-                <Ic n="inbox" className="!text-[40px] text-slate-300" />
-                <p className="font-semibold mt-2">Belum ada aspirasi di kategori ini</p>
-                <A href={`${ROUTES.aspirasi}?form=baru`} className="inline-block mt-3 text-sm font-semibold text-emerald-700 hover:underline underline-offset-4 active:scale-95 transition">Jadilah yang pertama menulis aspirasi</A>
-              </div>
-            )}
-
-            <Reveal className="mt-8">
-              <div className="rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-700 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 text-white">
-                <div>
-                  <h3 className={`${go} text-xl font-bold`}>Punya usulan atau keresahan terkait fasilitas kampus atau hal lain?</h3>
-                  <p className="text-emerald-100/85 text-sm mt-1.5 max-w-2xl">Setiap mahasiswa aktif memiliki hak advokasi. Kami menjamin kerahasiaan identitas dan mengawal aspirasi hingga tindak lanjut audiensi dekanat.</p>
-                </div>
-                <A href={ROUTES.aspirasi} className="ripple inline-flex items-center justify-center px-6 py-3 rounded-xl bg-white text-emerald-800 font-semibold text-sm whitespace-nowrap hover:bg-emerald-50 hover:shadow-lg hover:-translate-y-0.5 active:scale-[.97] transition-all duration-300">Mulai Buat Aspirasi Baru</A>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
+        
         <section className="py-12 md:py-16 bg-white/60 border-y border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <Reveal className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className={`${go} text-2xl md:text-3xl font-bold tracking-tight mt-1`}>Bagaimana KampuSmart Mengembalikan Barang Anda</h2>
-              <p className="text-sm text-slate-500 mt-2">Hubungkan laporanmu dengan pos satpam kampus.</p>
+              <h2 className={`${go} text-2xl md:text-3xl font-bold tracking-tight mt-1`}>Bagaimana cara kerja KampuSmart</h2>
+              <p className="text-sm text-slate-500 mt-2">Hubungkan laporanmu dengan sistem satpam kampus.</p>
             </Reveal>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {[
@@ -677,10 +612,10 @@ export default function Homepage() {
       </main>
 
       <footer className="bg-white/60 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-20 lg:pb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center"><Ic n="radar" fill className="!text-[18px]" /></div><span className={`${go} font-bold text-emerald-800 text-lg`}>KampuSmart</span></div>
-            <p className="text-xs text-slate-500 mt-2 max-w-xs">© 2025 KampuSmart Digital Ecosystem. Kolaborasi Resmi BEM & Biro Sarana Prasarana Kampus.</p>
+            <p className="text-xs text-slate-500 mt-2 max-w-xs">©2026 KampuSmart Digital Ecosystem. Kolaborasi Resmi Mahasiswa & Biro Sarana Prasarana Unpam.</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
             {['Panduan Verifikasi AI', 'Etika Advokasi', 'Daftar Pos Keamanan', 'Kebijakan Privasi', 'Kontak Satpam & Dekanat'].map((t) => (
@@ -691,8 +626,8 @@ export default function Homepage() {
       </footer>
 
       <button aria-label="Kembali ke atas" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`ripple fixed bottom-6 left-10 z-40 w-12 h-12 rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-600 hover:-translate-y-1 hover:shadow-xl active:scale-90 transition-all duration-500 ${ease} ${showTop ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-75 pointer-events-none'}`}>
-        <Ic n="arrow_upward" />
+        className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-emerald-700 text-white shadow-md grid place-items-center hover:bg-emerald-600 transition-all duration-300 ${showTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
+        <Ic n="arrow_upward" className="!text-[22px]" />
       </button>
 
       <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] px-5 py-3 rounded-full bg-emerald-900 text-white text-sm font-medium shadow-2xl flex items-center gap-2 transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-90 pointer-events-none'}`}>

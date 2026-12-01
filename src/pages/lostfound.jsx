@@ -635,10 +635,7 @@ export default function PageLostFound() {
         {/* HERO */}
         <section className="pt-28 md:pt-36 pb-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
-            <nav aria-label="Breadcrumb" className="anim-up flex items-center gap-1.5 text-xs text-slate-500">
-              <A href={ROUTES.home} className="hover:text-emerald-700 hover:underline underline-offset-4 transition-colors">Beranda</A>
-              <Ic n="chevron_right" className="!text-[16px]" /><span className="text-emerald-800 font-semibold">Lost & Found Kampus</span>
-            </nav>
+        
             <div className="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div className="anim-up max-w-2xl" style={{ animationDelay: '.08s' }}>
                 <h1 className={`${go} text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15]`}>Barang Hilang & Temuan</h1>
