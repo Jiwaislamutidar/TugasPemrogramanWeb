@@ -177,6 +177,7 @@ function Select({ value, onChange, children, className = '', err }) {
 const EXTRA = `
 @keyframes grow{from{width:0}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.clamp1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .shake{animation:shake .35s ease}
@@ -194,7 +195,7 @@ const STAT = {
   disetujui: { l: 'Disetujui Dekanat', i: 'gavel', c: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
   selesai: { l: 'Selesai Direalisasikan', i: 'verified', c: 'bg-emerald-700 text-white border-emerald-700' },
 };
-const QUOTA = 1000, KEY = 'ks-aspirasi', VKEY = 'ks-aspirasi-vote';
+const QUOTA = 1000, KEY = 'ks-aspirasi', VKEY = 'ks-aspirasi-vote', CKEY = 'ks-aspirasi-comments', OKEY = 'ks-owner';
 const STEPS = [
   ['verified_user', 'Pengajuan & Verifikasi', 'Login kampus aktif mencegah spam, bot, dan laporan fiktif.'],
   ['how_to_vote', 'Dukungan & Voting', 'Aspirasi yang menembus 1.000 suara otomatis masuk prioritas audiensi.'],
@@ -206,7 +207,17 @@ const ago = (t) => {
   const m = Math.floor((Date.now() - t) / 6e4), d = Math.floor(m / 1440);
   return m < 1 ? 'Baru saja' : m < 60 ? `${m} mnt lalu` : m < 1440 ? `${Math.floor(m / 60)} jam lalu` : d < 7 ? `${d} hari lalu` : `${Math.floor(d / 7)} mgg lalu`;
 };
-const EMPTY = { cat: '', title: '', desc: '', anon: false };
+const pctOf = (v) => Math.min(100, (v / QUOTA) * 100);
+const fmtPct = (p) => (p === 0 || p >= 9.95 ? Math.round(p) : p.toFixed(1).replace('.', ','));
+const EMPTY = { cat: '', title: '', desc: '', anon: false, nama: '' };
+/* penanda pemilik per browser: dipakai supaya tombol hapus hanya muncul di aspirasi milik sendiri */
+const getOwner = () => {
+  try {
+    let id = localStorage.getItem(OKEY);
+    if (!id) { id = `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; localStorage.setItem(OKEY, id); }
+    return id;
+  } catch (e) { return 'owner-local'; }
+};
 
 const readFile = (file) => new Promise((res, rej) => {
   const r = new FileReader();
@@ -251,12 +262,13 @@ function AspirasiForm({ open, onClose, onSubmit }) {
   const submit = (e) => {
     e.preventDefault();
     const x = {};
+    if (!f.anon && f.nama.trim().length < 3) x.nama = 'Nama minimal 3 karakter, atau pilih kirim sebagai anonim';
     if (!f.cat) x.cat = 'Pilih kategori terlebih dahulu';
     if (f.title.trim().length < 10) x.title = 'Judul minimal 10 karakter';
     if (f.desc.trim().length < 20) x.desc = 'Deskripsi minimal 20 karakter';
     setErr(x);
     if (Object.keys(x).length) return setShake((s) => s + 1);
-    onSubmit({ ...f, gambar: img, title: f.title.trim(), desc: f.desc.trim() });
+    onSubmit({ ...f, gambar: img, nama: f.nama.trim(), title: f.title.trim(), desc: f.desc.trim() });
   };
   return (
     <Modal open={open} onClose={onClose} wide>
@@ -269,6 +281,14 @@ function AspirasiForm({ open, onClose, onSubmit }) {
           <CloseBtn onClick={onClose} />
         </div>
         <div className="px-5 sm:px-6 py-5 space-y-4">
+          <Field label={f.anon ? 'Nama pengirim' : 'Nama pengirim *'} error={err.nama} hint={f.anon ? 'Nama disembunyikan, kartu akan tertulis "Anonim"' : `${f.nama.trim().length}/40 • tampil di kartu aspirasi`}>
+            <input value={f.nama} maxLength={40} disabled={f.anon} onChange={(e) => set('nama', e.target.value)} placeholder={f.anon ? 'Disembunyikan (anonim)' : 'Nama lengkap atau panggilan'} className={`${inputCls(err.nama)} disabled:opacity-50 disabled:cursor-not-allowed`} />
+          </Field>
+          <button type="button" role="switch" aria-checked={f.anon} onClick={() => { set('anon', !f.anon); setErr((p) => ({ ...p, nama: '' })); }} className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-left active:scale-[.99] transition-all">
+            <span className="flex items-center gap-3"><Ic n={f.anon ? 'visibility_off' : 'visibility'} className="text-emerald-700" />
+              <span><span className="block text-sm font-semibold">Kirim sebagai anonim</span><span className="block text-xs text-slate-500">Namamu tidak ditampilkan di kartu aspirasi.</span></span></span>
+            <span className={`relative w-11 h-6 rounded-full shrink-0 transition-colors duration-300 ${f.anon ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${f.anon ? 'translate-x-5' : ''}`} /></span>
+          </button>
           <Field label="Kategori isu *" error={err.cat}>
             <Select value={f.cat} onChange={(v) => set('cat', v)} err={err.cat}><option value="">Pilih kategori…</option>{CATS.slice(1).map((c) => <option key={c}>{c}</option>)}</Select>
           </Field>
@@ -293,11 +313,6 @@ function AspirasiForm({ open, onClose, onSubmit }) {
             )}
             {err.img && <span className="block text-xs text-red-600 mt-1">{err.img}</span>}
           </div>
-          <button type="button" role="switch" aria-checked={f.anon} onClick={() => set('anon', !f.anon)} className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-left active:scale-[.99] transition-all">
-            <span className="flex items-center gap-3"><Ic n={f.anon ? 'visibility_off' : 'visibility'} className="text-emerald-700" />
-              <span><span className="block text-sm font-semibold">Tampilkan sebagai anonim</span><span className="block text-xs text-slate-500">Nama tetap tercatat di database BEM untuk validasi.</span></span></span>
-            <span className={`relative w-11 h-6 rounded-full shrink-0 transition-colors duration-300 ${f.anon ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${f.anon ? 'translate-x-5' : ''}`} /></span>
-          </button>
         </div>
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-5 sm:px-6 py-4 border-t border-slate-100">
           <button type="button" onClick={onClose} className="ripple px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-100 active:scale-95 transition-all">Batal</button>
@@ -308,8 +323,120 @@ function AspirasiForm({ open, onClose, onSubmit }) {
   );
 }
 
-function Card({ a, voted, onVote, index, fresh }) {
-  const s = STAT[a.status], v = a.votes + (voted ? 1 : 0), pct = Math.min(100, Math.round((v / QUOTA) * 100));
+function CommentModal({ open, a, list, onClose, onAdd, onDel }) {
+  const [txt, setTxt] = useState('');
+  const [err, setErr] = useState('');
+  const listEl = useRef(null);
+  const inEl = useRef(null);
+
+  useEffect(() => {
+    if (!open) { setTxt(''); setErr(''); return; }
+    const t = setTimeout(() => inEl.current?.focus({ preventScroll: true }), 350);
+    return () => clearTimeout(t);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => listEl.current?.scrollTo({ top: listEl.current.scrollHeight, behavior: 'smooth' }), 80);
+    return () => clearTimeout(t);
+  }, [open, list.length]);
+
+  const send = (e) => {
+    e?.preventDefault();
+    if (list.length) return;
+    const t = txt.trim();
+    if (!t) { setErr('Tulis komentar terlebih dahulu'); return; }
+    onAdd(t);
+    setTxt('');
+    setErr('');
+    inEl.current?.focus({ preventScroll: true });
+  };
+  const onKey = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  };
+
+  return (
+    <Modal open={open} onClose={onClose}>
+      <div className="flex flex-col h-[min(620px,86vh)]">
+        <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4 border-b border-slate-100 shrink-0">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0"><Ic n="forum" fill /></div>
+            <div className="min-w-0">
+              <h2 className={`${go} text-lg font-bold leading-tight`}>Komentar <span className="text-emerald-700">({list.length})</span></h2>
+              <p className="text-xs text-slate-500 mt-0.5 clamp1">{a?.title}</p>
+            </div>
+          </div>
+          <CloseBtn onClick={onClose} />
+        </div>
+
+        <div ref={listEl} className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
+          {list.length ? list.map((c) => (
+            <div key={c.id} className="flex gap-3 group/c">
+              <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0"><Ic n="person" fill className="!text-[20px]" /></div>
+              <div className="min-w-0 flex-1">
+                <div className="inline-block max-w-full bg-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5">
+                  <p className="text-xs font-bold text-slate-900">Mahasiswa</p>
+                  <p className="mt-1 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">{c.text}</p>
+                </div>
+                <div className="mt-1 ml-1 flex items-center gap-3 text-[11px] text-slate-400">
+                  <span>{ago(c.at)}</span>
+                  <button type="button" onClick={() => onDel(c.id)} aria-label="Hapus komentar" className="inline-flex items-center gap-1 text-slate-400 hover:text-red-600 active:scale-95 transition-colors"><Ic n="delete" className="!text-[14px]" />Hapus</button>
+                </div>
+              </div>
+            </div>
+          )) : (
+            <div className="h-full flex flex-col items-center justify-center text-center py-8">
+              <Ic n="chat_bubble" className="!text-[44px] text-slate-300" />
+              <p className="mt-2 font-semibold text-sm">Belum ada komentar</p>
+              <p className="text-xs text-slate-500 mt-0.5">Jadilah yang pertama memberi tanggapan.</p>
+            </div>
+          )}
+        </div>
+
+        {list.length ? (
+          <div className="px-5 py-4 border-t border-slate-100 shrink-0">
+            <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50 text-emerald-800 px-3.5 py-3 text-xs leading-relaxed"><Ic n="info" fill className="!text-[18px] shrink-0" /><span>Kamu sudah berkomentar di aspirasi ini. Satu pengguna hanya bisa memberi satu komentar. Hapus komentarmu jika ingin menulis ulang.</span></div>
+          </div>
+        ) : (
+        <form onSubmit={send} noValidate className="px-5 py-4 border-t border-slate-100 shrink-0">
+          <div className="flex items-end gap-2">
+            <textarea ref={inEl} value={txt} rows={1} maxLength={300} onChange={(e) => { setTxt(e.target.value); setErr(''); }} onKeyDown={onKey} placeholder="Tulis komentar…" className={`${inputCls(err)} resize-none max-h-28`} />
+            <button type="submit" aria-label="Kirim komentar" className="ripple w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 hover:bg-emerald-800 hover:-translate-y-0.5 hover:shadow-lg active:scale-90 transition-all duration-300"><Ic n="send" fill className="!text-[20px]" /></button>
+          </div>
+          <div className="mt-1.5 flex justify-between text-[11px] text-slate-500">
+            <span className={err ? 'text-red-600' : ''}>{err || 'Enter untuk kirim • Shift+Enter baris baru'}</span>
+            <span>{txt.length}/300</span>
+          </div>
+        </form>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+function ConfirmDelete({ open, a, onClose, onConfirm }) {
+  return (
+    <Modal open={open} onClose={onClose}>
+      <div className="p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <div className="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0"><Ic n="delete" fill /></div>
+          <div className="min-w-0">
+            <h2 className={`${go} text-lg font-bold leading-tight`}>Hapus aspirasi ini?</h2>
+            <p className="mt-1 text-sm font-medium text-slate-700 clamp2">{a?.title}</p>
+            <p className="mt-2 text-sm text-slate-500 leading-relaxed">Aspirasi beserta dukungan dan komentarnya akan ikut terhapus dan tidak bisa dikembalikan.</p>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+          <button type="button" onClick={onClose} className="ripple px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-100 active:scale-95 transition-all">Batal</button>
+          <button type="button" onClick={onConfirm} className="ripple px-5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-300 inline-flex items-center justify-center gap-2"><Ic n="delete" className="!text-[18px]" />Ya, Hapus</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function Card({ a, voted, onVote, onComments, commentCount, canDelete, onDelete, index, fresh }) {
+  const s = STAT[a.status], v = a.votes + (voted ? 1 : 0), raw = pctOf(v);
   const [pop, setPop] = useState(false);
   const done = a.status === 'selesai' || a.status === 'disetujui';
   return (
@@ -325,17 +452,17 @@ function Card({ a, voted, onVote, index, fresh }) {
       </div>
       <h3 className={`${go} mt-3 font-bold leading-snug text-base clamp2 group-hover:text-emerald-800 transition-colors`}>{a.title}</h3>
       <p className="mt-2 text-sm text-slate-500 leading-relaxed clamp3">{a.desc}</p>
-      <p className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs text-slate-500 min-w-0"><Ic n={a.author === 'Anonim' ? 'visibility_off' : 'verified_user'} className="!text-[15px] text-emerald-700" /><span className="truncate font-medium">{a.author}</span><span>•</span><span className="shrink-0">{ago(a.at)}</span></p>
+      <p className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs text-slate-500 min-w-0"><Ic n={a.author === 'Anonim' ? 'visibility_off' : 'verified_user'} className="!text-[15px] text-emerald-700" /><span className="truncate font-medium">{a.author}</span><span>•</span><span className="shrink-0">{ago(a.at)}</span>{canDelete && <button type="button" onClick={() => onDelete(a)} aria-label="Hapus aspirasi" title="Hapus aspirasi" className="ml-auto shrink-0 inline-flex items-center gap-1 font-semibold text-red-600 hover:underline underline-offset-4 active:scale-95 transition-all"><Ic n="delete" className="!text-[15px]" />Hapus</button>}</p>
       <div className="mt-3">
-        <div className="flex justify-between text-xs font-semibold mb-1.5"><span>{v.toLocaleString('id-ID')} dari {QUOTA.toLocaleString('id-ID')} suara</span><span className="text-emerald-700">{pct}%</span></div>
-        <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-emerald-700 to-emerald-400" style={{ width: `${pct}%`, animation: 'grow 1.2s cubic-bezier(.22,1,.36,1)' }} /></div>
+        <div className="flex justify-between text-xs font-semibold mb-1.5"><span><span className={`inline-block ${pop ? 'pop' : ''}`}>{v.toLocaleString('id-ID')}</span> dari {QUOTA.toLocaleString('id-ID')} suara</span><span className="text-emerald-700">{fmtPct(raw)}%</span></div>
+        <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-emerald-700 to-emerald-400" style={{ width: `${v > 0 ? Math.max(raw, 2) : 0}%`, animation: 'grow 1.2s cubic-bezier(.22,1,.36,1)', transition: 'width .6s cubic-bezier(.22,1,.36,1)' }} /></div>
       </div>
       <div className="mt-4 flex gap-2 mt-auto pt-1">
         <button onClick={() => { setPop(true); setTimeout(() => setPop(false), 400); onVote(a); }} disabled={done} aria-pressed={voted}
           className={`ripple flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold active:scale-95 transition-all duration-300 ${done ? 'bg-slate-100 text-slate-500 cursor-default' : voted ? 'bg-emerald-700 text-white shadow-md' : 'bg-emerald-600/10 text-emerald-800 hover:bg-emerald-700 hover:text-white'}`}>
           <span className={pop ? 'pop' : ''}><Ic n={done ? 'check_circle' : 'thumb_up'} fill={voted || done} className="!text-[18px]" /></span>{done ? 'Suara Ditutup' : voted ? 'Kamu Mendukung' : 'Dukung Suara'}
         </button>
-        <span className="inline-flex items-center gap-1 px-3 rounded-xl border border-slate-200 text-sm text-slate-600"><Ic n="chat_bubble" className="!text-[17px]" />{a.comments}</span>
+        <button type="button" onClick={() => onComments(a)} aria-label={`Buka komentar (${commentCount})`} className="ripple inline-flex items-center gap-1 px-3 rounded-xl border border-slate-200 text-sm text-slate-600 hover:border-emerald-400 hover:text-emerald-800 hover:bg-emerald-50 active:scale-95 transition-all duration-300"><Ic n="chat_bubble" className="!text-[17px]" />{commentCount}</button>
       </div>
     </article>
   );
@@ -356,6 +483,12 @@ export default function Aspirasi() {
   const [toast, setToast] = useState({ m: '', show: false });
   const [mine, setMine] = useState(() => load(KEY, []));
   const [voted, setVoted] = useState(() => load(VKEY, {}));
+  const [comments, setComments] = useState(() => load(CKEY, {}));
+  const [cmtId, setCmtId] = useState(null);
+  const [cmtOpen, setCmtOpen] = useState(false);
+  const [ownerId] = useState(getOwner);
+  const [delId, setDelId] = useState(null);
+  const [delOpen, setDelOpen] = useState(false);
   const [newId, setNewId] = useState(null);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState(CATS[0]);
@@ -390,6 +523,7 @@ export default function Aspirasi() {
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   }, [dark]);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(VKEY, JSON.stringify(voted)); } catch (e) { showToast('Penyimpanan browser penuh, aspirasi tidak tersimpan'); } }, [mine, voted]);
+  useEffect(() => { try { localStorage.setItem(CKEY, JSON.stringify(comments)); } catch (e) { showToast('Penyimpanan browser penuh, komentar tidak tersimpan'); } }, [comments]);
   useEffect(() => {
     let raf = 0;
     const on = () => {
@@ -413,11 +547,11 @@ export default function Aspirasi() {
       sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
       el.appendChild(sp); setTimeout(() => sp.remove(), 700);
     };
-    const onKey = (e) => { if (e.key === 'Escape') { setMenu(false); setForm(false); } };
+    const onKey = (e) => { if (e.key === 'Escape') { setMenu(false); setForm(false); setCmtOpen(false); setDelOpen(false); } };
     document.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
   }, []);
-  useEffect(() => { document.body.style.overflow = loading || menu || form ? 'hidden' : ''; }, [loading, menu, form]);
+  useEffect(() => { document.body.style.overflow = loading || menu || form || cmtOpen || delOpen ? 'hidden' : ''; }, [loading, menu, form, cmtOpen, delOpen]);
 
   const all = mine;
   const list = all
@@ -430,13 +564,41 @@ export default function Aspirasi() {
   };
   const submit = (f) => {
     const id = `u${Date.now()}`;
-    setMine((m) => [{ id, cat: f.cat, status: 'voting', title: f.title, desc: f.desc, author: f.anon ? 'Anonim' : 'M. Rayhan S. • Mahasiswa', votes: 0, comments: 0, gambar: f.gambar || null, at: Date.now() }, ...m]);
+    setMine((m) => [{ id, cat: f.cat, status: 'voting', title: f.title, desc: f.desc, author: f.anon ? 'Anonim' : `${f.nama} • Mahasiswa`, owner: ownerId, votes: 0, comments: 0, gambar: f.gambar || null, at: Date.now() }, ...m]);
     setForm(false); setQ(''); setSt(''); setCat(CATS[0]); setSort('baru'); setNewId(id);
     showToast('Aspirasi terkirim & menunggu peninjauan BEM');
     setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
     setTimeout(() => setNewId(null), 5000);
   };
   const resetFilter = () => { setQ(''); setSt(''); setCat(CATS[0]); };
+
+  const cmtAsp = mine.find((m) => m.id === cmtId);
+  const cmtList = comments[cmtId] || [];
+  const openComments = (a) => { setCmtId(a.id); setCmtOpen(true); };
+  const addComment = (text) => {
+    if (!cmtId) return;
+    setComments((p) => (p[cmtId]?.length ? p : { ...p, [cmtId]: [{ id: `c${Date.now()}`, text, at: Date.now() }] }));
+  };
+  const delComment = (cid) => {
+    if (!cmtId) return;
+    setComments((p) => ({ ...p, [cmtId]: (p[cmtId] || []).filter((c) => c.id !== cid) }));
+  };
+
+  /* aspirasi lama (tanpa penanda owner) dibuat di browser ini, jadi boleh dihapus */
+  const canDelete = (a) => !a.owner || a.owner === ownerId;
+  const askDelete = (a) => { if (!canDelete(a)) return; setDelId(a.id); setDelOpen(true); };
+  const delAsp = mine.find((m) => m.id === delId);
+  const confirmDelete = () => {
+    const target = mine.find((m) => m.id === delId);
+    if (!target || !canDelete(target)) { setDelOpen(false); return; }
+    const id = target.id;
+    setMine((m) => m.filter((x) => x.id !== id));
+    setVoted((p) => { const n = { ...p }; delete n[id]; return n; });
+    setComments((p) => { const n = { ...p }; delete n[id]; return n; });
+    if (cmtId === id) setCmtOpen(false);
+    setDelOpen(false);
+    showToast('Aspirasi berhasil dihapus');
+  };
 
   return (
     <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
@@ -523,7 +685,7 @@ export default function Aspirasi() {
             <div className="flex items-center justify-between text-sm text-slate-500"><span><b className="text-slate-900">{list.length}</b> aspirasi ditampilkan</span>{filtering && <button onClick={resetFilter} className="text-emerald-700 font-semibold hover:underline underline-offset-4 active:scale-95 transition-all">Reset filter</button>}</div>
             {list.length ? (
               <div key={`${cat}-${st}-${sort}-${q}`} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                {list.map((a, i) => <Card key={a.id} a={a} index={i} voted={!!voted[a.id]} fresh={a.id === newId} onVote={vote} />)}
+                {list.map((a, i) => <Card key={a.id} a={a} index={i} voted={!!voted[a.id]} fresh={a.id === newId} onVote={vote} onComments={openComments} commentCount={a.comments + (comments[a.id]?.length || 0)} canDelete={canDelete(a)} onDelete={askDelete} />)}
               </div>
             ) : (
               <div className="text-center py-14 bg-white border border-dashed border-slate-300 rounded-2xl"><Ic n="search_off" className="!text-[44px] text-slate-300" /><p className="mt-2 font-semibold">{all.length ? 'Tidak ada aspirasi yang cocok' : 'Belum ada aspirasi'}</p><p className="text-sm text-slate-500">{all.length ? 'Coba kata kunci lain atau tulis aspirasimu sendiri.' : 'Jadilah yang pertama menulis aspirasi.'}</p><button onClick={all.length ? resetFilter : () => setForm(true)} className="ripple mt-4 px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 active:scale-95 transition-all">{all.length ? 'Reset filter' : 'Tulis aspirasi'}</button></div>
@@ -556,6 +718,8 @@ export default function Aspirasi() {
       <footer className="border-t border-slate-200 bg-white/60 py-6 px-4 text-center text-xs text-slate-500">© 2026 KampuSmart • Kolaborasi BEM Mahasiswa & Biro Sarana Prasarana Kampus</footer>
 
       <AspirasiForm open={form} onClose={() => setForm(false)} onSubmit={submit} />
+      <CommentModal open={cmtOpen} a={cmtAsp} list={cmtList} onClose={() => setCmtOpen(false)} onAdd={addComment} onDel={delComment} />
+      <ConfirmDelete open={delOpen} a={delAsp} onClose={() => setDelOpen(false)} onConfirm={confirmDelete} />
       <div role="status" className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] max-w-[90vw] text-center px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm shadow-xl transition-all duration-500 ${ease} ${toast.show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>{toast.m}</div>
     </div>
   );

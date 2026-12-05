@@ -25,6 +25,7 @@ const DARK_CSS = [
   ['bg-red-50', 'background-color:rgba(239,68,68,.15)'], ['bg-red-100', 'background-color:rgba(239,68,68,.2)'],
   ['text-red-600', 'color:#f87171'], ['text-red-700', 'color:#fca5a5'],
   ['bg-teal-50', 'background-color:rgba(20,184,166,.15)'], ['text-teal-700', 'color:#5eead4'],
+  ['bg-blue-50', 'background-color:rgba(59,130,246,.16)'], ['text-blue-600', 'color:#60a5fa'],
   ['bg-amber-100', 'background-color:rgba(245,158,11,.2)'], ['text-amber-700', 'color:#fbbf24'],
   ['hover:bg-white', 'background-color:#14261f', ':hover'],
   ['hover:bg-slate-100', 'background-color:rgba(255,255,255,.12)', ':hover'],
@@ -71,6 +72,12 @@ const CSS = `
 .kd-dark .nav-glass{background:rgba(12,22,18,.3);border-color:rgba(255,255,255,.14);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
 .kd-dark .nav-glass.sc{background:rgba(12,22,18,.5)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media (min-width:768px){
+ .hero-sec{padding-top:clamp(4.75rem,11svh,7rem)!important;padding-bottom:clamp(.75rem,3svh,2rem)!important}
+ .hero-h1{font-size:clamp(1.65rem,5.4svh,3rem)!important;line-height:1.15!important}
+ .hero-gap{margin-top:clamp(.5rem,2svh,1.5rem)!important}
+ .hero-gap2{margin-top:clamp(.4rem,1.3svh,.75rem)!important}
+}
 
 ${DARK_CSS}
 .kd-dark{color:#e8f3ee!important}
@@ -150,6 +157,9 @@ const JENIS_ICON = { kartu: 'badge', kunci: 'key', elektronik: 'smartphone', lap
 const STATUS = { voting: 'PENGUMPULAN SUARA', audiensi: 'TAHAP AUDIENSI', disetujui: 'DISETUJUI DEKANAT', selesai: 'SELESAI' };
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const readItems = () => load(LF_KEY, []).filter((i) => !/^s\d+$/.test(i.id));
+const pctOf = (v) => Math.min(100, (v / QUOTA) * 100);
+const fmtPct = (p) => (p === 0 || p >= 9.95 ? Math.round(p) : p.toFixed(1).replace('.', ','));
 const ago = (t) => {
   const m = Math.floor((Date.now() - t) / 6e4);
   if (m < 1) return 'Baru saja';
@@ -169,6 +179,8 @@ const FAQ = [
 
 const cardBase = 'bg-white border border-slate-200 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,.04)] transition-all duration-300 hover:border-slate-300 hover:shadow-[0_14px_24px_-6px_rgba(6,78,59,.14)] hover:-translate-y-1';
 const ease = 'ease-[cubic-bezier(.22,1,.36,1)]';
+/* posisi foto hero: 'center 0%' = bagian atas foto, 'center 100%' = bagian bawah. Geser angkanya kalau mau */
+const HERO_POS = 'center 22%';
 
 export default function Homepage() {
   const navigate = useNavigate();
@@ -181,8 +193,8 @@ export default function Homepage() {
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [cat, setCat] = useState('Semua Kategori');
-  const [items] = useState(() => load(LF_KEY, []).filter((i) => !/^s\d+$/.test(i.id)));
-  const [asp] = useState(() => load(AS_KEY, []));
+  const [items, setItems] = useState(readItems);
+  const [asp, setAsp] = useState(() => load(AS_KEY, []));
   const [voted, setVoted] = useState(() => load(AS_VOTE_KEY, {}));
   const [faq, setFaq] = useState(null);
   const [toast, setToast] = useState({ m: '', show: false });
@@ -264,6 +276,19 @@ export default function Homepage() {
   useEffect(() => { document.body.style.overflow = loading || menu ? 'hidden' : ''; }, [loading, menu]);
 
   useEffect(() => { try { localStorage.setItem(AS_VOTE_KEY, JSON.stringify(voted)); } catch (e) {} }, [voted]);
+
+  /* sinkron data (laporan, aspirasi, suara) saat berubah dari tab lain atau saat tab kembali aktif */
+  useEffect(() => {
+    const sync = (e) => {
+      if (e && e.key && ![LF_KEY, AS_KEY, AS_VOTE_KEY].includes(e.key)) return;
+      setItems(readItems());
+      setAsp(load(AS_KEY, []));
+      setVoted(load(AS_VOTE_KEY, {}));
+    };
+    window.addEventListener('storage', sync);
+    window.addEventListener('focus', sync);
+    return () => { window.removeEventListener('storage', sync); window.removeEventListener('focus', sync); };
+  }, []);
 
   const score = (a) => a.votes + (voted[a.id] ? 1 : 0);
   const today = new Date().toDateString();
@@ -359,17 +384,17 @@ export default function Homepage() {
       </div>
 
       <main className="flex-1">
-        <section className="relative overflow-hidden min-h-[100svh] flex items-center pt-24 pb-6 md:pt-28 md:pb-8">
-          <img src="/kampus.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-top" />
-          <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/80 via-emerald-950/55 to-emerald-950/85" />
+        <section className="hero-sec relative overflow-hidden min-h-[100svh] flex items-center pt-24 pb-6">
+          <img src="/kampus.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: HERO_POS }} />
+          <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/60 via-emerald-950/30 to-emerald-950/60" />
           <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-8 flex flex-col items-center text-center">
-            <h1 className={`anim-up ${go} text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15] max-w-4xl text-white`} style={{ animationDelay: '.08s' }}>
+            <h1 className={`anim-up ${go} hero-h1 text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15] max-w-4xl text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.55)]`} style={{ animationDelay: '.08s' }}>
               Satu Portal dan Satu Suara untuk perubahan nyata
             </h1>
 
-            <div className="anim-up w-full max-w-3xl mt-6 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xl shadow-emerald-900/5 text-left" style={{ animationDelay: '.18s' }}>
+            <div className="anim-up hero-gap w-full max-w-3xl mt-6 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xl shadow-emerald-900/5 text-left" style={{ animationDelay: '.18s' }}>
               <div className="flex items-center gap-3 mb-4">
-                
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Ic n="explore" /></div>
                 <h2 className="font-bold text-sm sm:text-base">Pusat Navigasi dan fitur sistem</h2>
               </div>
 
@@ -393,13 +418,13 @@ export default function Homepage() {
               </div>
             </div>
 
-            <div className="anim-up grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl mt-3" style={{ animationDelay: '.28s' }}>
+            <div className="anim-up hero-gap2 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl mt-3" style={{ animationDelay: '.28s' }}>
               {[
-                { i: 'fmd_bad', c: 'bg-red-50 text-red-600', t: 'Lapor Kehilangan', d: 'Buat laporan dan tunggu orang menemukan', h: `${ROUTES.lostFound}?form=hilang` },
-                { i: 'handshake', c: 'bg-emerald-100 text-emerald-800', t: 'Laporkan Temuan', d: 'Isi form dan tunggu pemilik menghubungi', h: `${ROUTES.lostFound}?form=temuan` },
-                { i: 'rate_review', c: 'bg-teal-50 text-teal-700', t: 'Tulis Aspirasi Baru', d: 'Kawal suara hingga audiensi', h: `${ROUTES.aspirasi}?form=baru` },
+                { i: 'fmd_bad', c: 'bg-red-50 text-red-600', hb: 'hover:border-emerald-500', t: 'Lapor Kehilangan', d: 'Buat laporan dan tunggu orang menemukan', h: `${ROUTES.lostFound}?form=hilang` },
+                { i: 'handshake', c: 'bg-emerald-100 text-emerald-800', hb: 'hover:border-emerald-500', t: 'Laporkan Temuan', d: 'Isi form dan tunggu pemilik menghubungi', h: `${ROUTES.lostFound}?form=temuan` },
+                { i: 'rate_review', c: 'bg-blue-50 text-blue-600', hb: 'hover:border-blue-500', t: 'Tulis Aspirasi Baru', d: 'Kawal suara hingga audiensi', h: `${ROUTES.aspirasi}?form=baru` },
               ].map((q) => (
-                <A key={q.t} href={q.h} className="ripple group p-3.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:shadow-lg hover:-translate-y-1 active:scale-[.97] transition-all duration-300 flex items-center gap-3 text-left">
+                <A key={q.t} href={q.h} className={`ripple group p-3.5 rounded-xl border border-slate-200 bg-white ${q.hb} hover:shadow-lg hover:-translate-y-1 active:scale-[.97] transition-all duration-300 flex items-center gap-3 text-left`}>
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 ${q.c}`}><Ic n={q.i} fill className="!text-[20px]" /></div>
                   <div><h4 className="font-semibold text-sm">{q.t}</h4><p className="text-xs text-slate-500">{q.d}</p></div>
                 </A>
@@ -470,13 +495,14 @@ export default function Homepage() {
                   {recentAsp.length ? (
                     <div className="space-y-3">
                       {recentAsp.map((r) => {
-                        const pct = Math.min(100, Math.round(score(r) / (QUOTA / 100)));
+                        const sc = score(r);
+                        const raw = pctOf(sc);
                         return (
                           <div key={r.id} className="p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 hover:translate-x-1 transition-all duration-300">
                             <div className="flex items-center justify-between gap-2 mb-2"><span className="text-[11px] font-bold text-emerald-700">{STATUS[r.status] || STATUS.voting}</span><span className="text-xs text-slate-400">{ago(r.at)}</span></div>
                             <h4 className="text-sm font-semibold">{r.title}</h4>
                             <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">{r.desc}</p>
-                            <div className="mt-3 flex items-center gap-3"><div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} /></div><span className="text-xs font-bold text-emerald-700">{pct}% Terkumpul</span></div>
+                            <div className="mt-3 flex items-center gap-3"><div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${sc > 0 ? Math.max(raw, 2) : 0}%`, transition: 'width .6s cubic-bezier(.22,1,.36,1)' }} /></div><span className="text-xs font-bold text-emerald-700 whitespace-nowrap">{sc.toLocaleString('id-ID')} suara • {fmtPct(raw)}%</span></div>
                           </div>
                         );
                       })}
