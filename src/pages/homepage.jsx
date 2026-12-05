@@ -369,7 +369,7 @@ export default function Homepage() {
 
             <div className="anim-up w-full max-w-3xl mt-6 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xl shadow-emerald-900/5 text-left" style={{ animationDelay: '.18s' }}>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Ic n="explore" /></div>
+                
                 <h2 className="font-bold text-sm sm:text-base">Pusat Navigasi dan fitur sistem</h2>
               </div>
 

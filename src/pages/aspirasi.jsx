@@ -490,10 +490,7 @@ export default function Aspirasi() {
 
       <main className="flex-1 pt-24 sm:pt-28 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8 sm:space-y-10">
-          <nav aria-label="Breadcrumb" className="anim-up flex items-center gap-2 text-xs text-slate-500">
-            <A href={ROUTES.home} className="hover:text-emerald-700 hover:underline underline-offset-4 transition-colors flex items-center gap-1"><Ic n="home" className="!text-[16px]" />Beranda</A><span>/</span><span className="text-emerald-800 font-semibold">Aspirasi & Advokasi</span>
-          </nav>
-
+      
           <section className="anim-up relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 text-white p-6 sm:p-10 shadow-xl shadow-emerald-900/10" style={{ animationDelay: '.08s' }}>
             <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-300/15 blur-3xl pointer-events-none" />
             <Ic n="account_balance" className="absolute right-8 bottom-2 !text-[200px] opacity-10 hidden lg:block pointer-events-none" />

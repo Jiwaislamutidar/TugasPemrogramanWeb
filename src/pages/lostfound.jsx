@@ -103,7 +103,7 @@ const DARK_CSS = [
 ].map(([c, css, ps = '']) => `.kd-dark .${esc(c)}${ps}{${css}!important}`).join('');
 
 const CSS = `
-@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes bar{from{width:0}to{width:100%}}
 @keyframes pulseRing{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.6);opacity:0}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -111,7 +111,7 @@ const CSS = `
 @keyframes rip{from{transform:scale(0);opacity:.25}to{transform:scale(1);opacity:0}}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:none}
-.anim-up{animation:fadeUp .8s cubic-bezier(.22,1,.36,1) both}
+.anim-up{animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ripple{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
@@ -120,15 +120,14 @@ const CSS = `
 .kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea),.kd:not(.kd-dark) .kd-bd{border-width:2px}
 .kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea):not(:hover){border-color:#cbd5e1}
 .kd-switch,.kd-switch *{transition:none!important}
-.page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;
- background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.28),transparent 65%),
- radial-gradient(720px circle at 88% calc(100% - var(--p,0)*100%),rgba(52,211,153,.24),transparent 65%),
- linear-gradient(180deg,#fff 0%,#ecfdf5 22%,#bbf7d0 50%,#ecfdf5 78%,#fff 100%);
- background-size:auto,auto,100% 300%;background-position:0 0,0 0,0 calc(var(--p,0)*100%)}
-.kd-dark .page-bg{background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.2),transparent 65%),
- radial-gradient(720px circle at 88% calc(100% - var(--p,0)*100%),rgba(6,95,70,.4),transparent 65%),
- linear-gradient(180deg,#08100d 0%,#0a1f18 22%,#0d3b2d 50%,#0a1f18 78%,#08100d 100%);
- background-size:auto,auto,100% 300%;background-position:0 0,0 0,0 calc(var(--p,0)*100%)}
+.page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;overflow:hidden}
+.pg-grad{position:absolute;left:0;top:0;width:100%;height:300%;background:linear-gradient(180deg,#fff 0%,#ecfdf5 22%,#bbf7d0 50%,#ecfdf5 78%,#fff 100%);transform:translate3d(0,calc(var(--p,0)*-66.6667%),0);will-change:transform}
+.pg-b1,.pg-b2{position:absolute;width:1280px;height:1280px;border-radius:50%;will-change:transform}
+.pg-b1{left:calc(12% - 640px);top:-640px;background:radial-gradient(closest-side,rgba(16,185,129,.28),transparent 65%);transform:translate3d(0,calc(var(--p,0)*100vh),0)}
+.pg-b2{left:calc(88% - 640px);top:calc(100% - 640px);background:radial-gradient(closest-side,rgba(52,211,153,.24),transparent 65%);transform:translate3d(0,calc(var(--p,0)*-100vh),0)}
+.kd-dark .pg-grad{background:linear-gradient(180deg,#08100d 0%,#0a1f18 22%,#0d3b2d 50%,#0a1f18 78%,#08100d 100%)}
+.kd-dark .pg-b1{background:radial-gradient(closest-side,rgba(16,185,129,.2),transparent 65%)}
+.kd-dark .pg-b2{background:radial-gradient(closest-side,rgba(6,95,70,.4),transparent 65%)}
 .nav-glass{background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);
  border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 32px rgba(6,78,59,.1),inset 0 1px 0 rgba(255,255,255,.6);
  transition:background .4s,box-shadow .4s,max-width .6s cubic-bezier(.22,1,.36,1)}
@@ -210,7 +209,8 @@ function Select({ value, onChange, children, className = '', err }) {
   );
 }
 
-const EMPTY = { jenis: '', nama: '', warna: '', ciri: '', lokasi: '', wa: '', gambar: null };
+const TABS = [['semua', 'Semua Barang'], ['hilang', 'Dicari Pemilik'], ['temuan', 'Ditemukan']];
+const EMPTY = { pelapor: '', anon: false, jenis: '', nama: '', warna: '', ciri: '', lokasi: '', wa: '', gambar: null };
 
 function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
   const [f, setF] = useState(EMPTY);
@@ -237,6 +237,7 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
     e.preventDefault();
     const wa = normalizeWa(f.wa);
     const n = {};
+    if (!f.anon && f.pelapor.trim().length < 3) n.pelapor = 'Isi nama pelapor (minimal 3 huruf)';
     if (!f.jenis) n.jenis = 'Pilih jenis barang';
     if (f.nama.trim().length < 3) n.nama = 'Isi nama barang (minimal 3 huruf)';
     if (!f.warna) n.warna = 'Pilih warna utama barang';
@@ -245,7 +246,7 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
     if (!validWa(wa)) n.wa = 'Nomor WhatsApp tidak valid (contoh: 081234567890)';
     setErr(n);
     if (Object.keys(n).length) return;
-    onSubmit({ type: mode, jenis: f.jenis, nama: f.nama.trim(), warna: f.warna, ciri: f.ciri.trim(), lokasi: f.lokasi.trim(), gambar: f.gambar, wa });
+    onSubmit({ type: mode, pelapor: f.anon ? 'Anonim' : f.pelapor.trim(), anon: f.anon, jenis: f.jenis, nama: f.nama.trim(), warna: f.warna, ciri: f.ciri.trim(), lokasi: f.lokasi.trim(), gambar: f.gambar, wa });
   };
 
   return (
@@ -268,6 +269,22 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
       </div>
 
       <div className="px-5 sm:px-6 py-5 space-y-4">
+        <div className="space-y-3 pb-5 border-b border-slate-100">
+          <Field label={f.anon ? 'Nama pelapor (disembunyikan)' : 'Nama pelapor'} error={err.pelapor} hint={f.anon ? 'Namamu tidak ditampilkan dan tidak disimpan.' : 'Nama tampil di kartu agar orang lain tahu siapa yang melapor.'}>
+            <div className="relative">
+              <Ic n={f.anon ? 'visibility_off' : 'person'} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 !text-[20px]" />
+              <input className={`${inputCls(err.pelapor)} pl-10 disabled:opacity-50 disabled:cursor-not-allowed`} disabled={f.anon} value={f.anon ? '' : f.pelapor} onChange={(e) => set('pelapor', e.target.value)} placeholder={f.anon ? 'Tampil sebagai Anonim' : 'Nama lengkap atau panggilan'} maxLength={50} autoComplete="name" />
+            </div>
+          </Field>
+          <button type="button" role="switch" aria-checked={f.anon} onClick={() => { set('anon', !f.anon); setErr((p) => ({ ...p, pelapor: undefined })); }} className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 text-left active:scale-[.99] transition-all">
+            <span className="flex items-center gap-3">
+              <Ic n={f.anon ? 'visibility_off' : 'visibility'} className="text-emerald-700" />
+              <span><span className="block text-sm font-semibold">Laporkan sebagai anonim</span><span className="block text-xs text-slate-500">Namamu tidak akan ditampilkan ke pengguna lain.</span></span>
+            </span>
+            <span className={`relative w-11 h-6 rounded-full shrink-0 transition-colors duration-300 ${f.anon ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${f.anon ? 'translate-x-5' : ''}`} /></span>
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Jenis barang" error={err.jenis}>
             <Select value={f.jenis} onChange={(v) => set('jenis', v)} err={err.jenis}>
@@ -363,7 +380,7 @@ function Cover({ item, className = '', compact }) {
 function ItemCard({ item, index, onOpen, highlight }) {
   const [, label] = catOf(item.jenis);
   return (
-    <button type="button" onClick={() => onOpen(item)} className={`${cardBase} anim-up group text-left w-full overflow-hidden flex flex-col active:scale-[.98] ${highlight ? 'ring-2 ring-emerald-500 shadow-xl' : ''}`} style={{ animationDelay: `${(index % 9) * 60}ms` }}>
+    <button type="button" onClick={() => onOpen(item)} className={`${cardBase} ${index < 8 ? 'anim-up' : ''} group text-left w-full overflow-hidden flex flex-col active:scale-[.98] ${highlight ? 'ring-2 ring-emerald-500 shadow-xl' : ''}`} style={index < 8 ? { animationDelay: `${(index % 4) * 70}ms` } : undefined}>
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         <div className="w-full h-full group-hover:scale-105 transition-transform duration-700"><Cover item={item} compact /></div>
         <div className="absolute top-2 left-2"><Badge type={item.type} small /></div>
@@ -377,6 +394,7 @@ function ItemCard({ item, index, onOpen, highlight }) {
         <p className="hidden sm:block text-sm text-slate-500 clamp2">{item.ciri || 'Tidak ada ciri-ciri tambahan.'}</p>
         <div className="mt-auto pt-1 space-y-1 text-xs text-slate-500 min-w-0">
           <p className="flex items-center gap-1.5"><Ic n="location_on" className="!text-[15px] text-emerald-700 shrink-0" /><span className="truncate">{item.lokasi}</span></p>
+          <p className="flex items-center gap-1.5"><Ic n={item.anon || !item.pelapor ? 'visibility_off' : 'person'} className="!text-[15px] text-emerald-700 shrink-0" /><span className="truncate">{item.pelapor || 'Anonim'}</span></p>
           <p className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full border border-slate-300 shrink-0" style={{ background: COLORS[item.warna] }} /><span className="truncate">{item.warna}</span></p>
         </div>
       </div>
@@ -400,7 +418,7 @@ function DetailView({ open, item, onClose, onDelete }) {
       </div>
       <div className="p-5 sm:p-6">
         <h2 className={`${go} text-xl sm:text-2xl font-bold leading-snug`}>{item.nama}</h2>
-        <p className="text-xs text-slate-500 mt-1">Dilaporkan {timeAgo(item.createdAt)}</p>
+        <p className="text-xs text-slate-500 mt-1">Dilaporkan {timeAgo(item.createdAt)} oleh <b className="text-slate-700">{item.pelapor || 'Anonim'}</b></p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
           {[[icon, 'Jenis', label], ['palette', 'Warna', item.warna], ['location_on', lost ? 'Terakhir terlihat' : 'Ditemukan di', item.lokasi]].map(([i, l, v]) => (
             <div key={l} className="p-3 rounded-xl border border-slate-200 bg-slate-50/60">
@@ -429,6 +447,7 @@ function DetailView({ open, item, onClose, onDelete }) {
 
 export default function PageLostFound() {
   const rootRef = useRef(null);
+  const bgRef = useRef(null);
   const toastRef = useRef(null);
   const [items, setItems, storageFailed] = useLocalStorage(STORAGE_KEY, []);
   const [tab, setTab] = useState('semua');
@@ -505,7 +524,7 @@ export default function PageLostFound() {
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        rootRef.current?.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
+        bgRef.current?.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : '0');
         setScrolled(y > 12);
         setShowTop(y > 600);
       });
@@ -550,7 +569,7 @@ export default function PageLostFound() {
     const k = q.trim().toLowerCase();
     return items
       .filter((i) => (tab === 'semua' || i.type === tab) && (!fJenis || i.jenis === fJenis) && (!fWarna || i.warna === fWarna)
-        && (!k || [i.nama, i.ciri, i.lokasi, i.warna, catOf(i.jenis)[1]].join(' ').toLowerCase().includes(k)))
+        && (!k || [i.nama, i.ciri, i.lokasi, i.warna, i.pelapor, catOf(i.jenis)[1]].join(' ').toLowerCase().includes(k)))
       .sort((a, b) => (sort === 'baru' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt));
   }, [items, tab, q, fJenis, fWarna, sort]);
 
@@ -580,7 +599,7 @@ export default function PageLostFound() {
   return (
     <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
       <style>{CSS}</style>
-      <div className="page-bg" aria-hidden="true" />
+      <div ref={bgRef} className="page-bg" aria-hidden="true"><div className="pg-grad" /><div className="pg-b1" /><div className="pg-b2" /></div>
 
       {loading && (
         <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 transition-opacity duration-500 ${hide ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
@@ -652,13 +671,13 @@ export default function PageLostFound() {
                   </button>
                 </div>
               </div>
-              <div className="anim-up grid grid-cols-3 gap-3 w-full lg:w-auto lg:min-w-[380px]" style={{ animationDelay: '.18s' }}>
-                {[['Total Laporan', counts.semua, 'inventory_2', 'semua'], ['Dicari Pemilik', counts.hilang, 'search', 'hilang'], ['Ditemukan', counts.temuan, 'task_alt', 'temuan']].map(([l, n, i, k]) => (
-                  <button key={l} onClick={() => { setTab(k); document.getElementById('daftar')?.scrollIntoView({ behavior: 'smooth' }); }} className="ripple group bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 text-left hover:border-emerald-400 hover:shadow-lg hover:-translate-y-1 active:scale-95 transition-all duration-300">
-                    <Ic n={i} fill className="text-emerald-700 !text-[20px] group-hover:scale-110 transition-transform" />
+              <div className="grid grid-cols-3 gap-3 w-full lg:w-auto lg:min-w-[380px]">
+                {[['Total Laporan', counts.semua, 'inventory_2'], ['Dicari Pemilik', counts.hilang, 'search'], ['Ditemukan', counts.temuan, 'task_alt']].map(([l, n, i]) => (
+                  <div key={l} className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4">
+                    <Ic n={i} fill className="text-emerald-700 !text-[20px]" />
                     <div className={`${go} text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1`}>{n}</div>
                     <div className="text-[11px] sm:text-xs text-slate-500 font-medium">{l}</div>
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -668,10 +687,11 @@ export default function PageLostFound() {
         <section id="daftar" className="scroll-mt-24 pb-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
-              <div className="flex gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto [scrollbar-width:none]">
-                {[['semua', 'Semua Barang'], ['hilang', 'Dicari Pemilik'], ['temuan', 'Ditemukan']].map(([k, t]) => (
-                  <button key={k} onClick={() => setTab(k)} className={`ripple flex-1 min-w-fit flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap active:scale-95 transition-all duration-300 ${tab === k ? 'bg-white text-emerald-800 font-semibold shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'}`}>
-                    {t}<span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold transition-colors ${tab === k ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-500'}`}>{counts[k]}</span>
+              <div role="tablist" className="relative grid grid-cols-3 p-1 bg-slate-100 rounded-xl">
+                <span aria-hidden="true" className="absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-emerald-700 shadow-md shadow-emerald-900/25 transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)]" style={{ transform: `translateX(${TABS.findIndex(([k]) => k === tab) * 100}%)` }} />
+                {TABS.map(([k, t]) => (
+                  <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`ripple relative z-10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${tab === k ? 'text-white' : 'text-slate-600 hover:text-slate-900'}`}>
+                    {t}<span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold transition-colors duration-300 ${tab === k ? 'bg-white/25 text-white' : 'bg-white text-slate-600'}`}>{counts[k]}</span>
                   </button>
                 ))}
               </div>
@@ -710,7 +730,6 @@ export default function PageLostFound() {
                 <p className="text-sm text-slate-500 mt-1">{items.length ? 'Coba ubah kata kunci atau filter pencarianmu.' : 'Jadilah yang pertama membuat laporan.'}</p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center mt-5">
                   {filtering && <button onClick={resetFilter} className="ripple px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-100 active:scale-95 transition-all">Reset filter</button>}
-                  <button onClick={() => openForm('hilang')} className="ripple px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-600 hover:-translate-y-0.5 active:scale-95 transition-all">Lapor Barang</button>
                 </div>
               </div>
             )}
