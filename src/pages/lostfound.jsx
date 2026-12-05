@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Children, isValidElement } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 
 const A = ({ href, ...p }) =>
@@ -94,8 +95,13 @@ const DARK_CSS = [
   ['bg-red-50', 'background-color:rgba(239,68,68,.15)'], ['bg-red-100', 'background-color:rgba(239,68,68,.2)'],
   ['text-red-600', 'color:#f87171'], ['text-red-700', 'color:#fca5a5'],
   ['bg-teal-50', 'background-color:rgba(20,184,166,.15)'], ['text-teal-700', 'color:#5eead4'],
+  ['bg-blue-50', 'background-color:rgba(59,130,246,.16)'], ['text-blue-600', 'color:#60a5fa'], ['text-blue-700', 'color:#93c5fd'],
+  ['border-blue-200', 'border-color:rgba(96,165,250,.3)'], ['border-blue-300', 'border-color:rgba(96,165,250,.4)'],
+  ['border-red-200', 'border-color:rgba(248,113,113,.3)'], ['border-red-300', 'border-color:rgba(248,113,113,.4)'],
   ['hover:bg-white', 'background-color:#14261f', ':hover'], ['hover:bg-slate-100', 'background-color:rgba(255,255,255,.12)', ':hover'],
   ['hover:bg-emerald-50', 'background-color:rgba(16,185,129,.2)', ':hover'], ['hover:bg-red-50', 'background-color:rgba(239,68,68,.18)', ':hover'],
+  ['hover:bg-blue-50', 'background-color:rgba(59,130,246,.2)', ':hover'],
+  ['hover:border-blue-400', 'border-color:rgba(96,165,250,.7)', ':hover'], ['hover:border-red-400', 'border-color:rgba(248,113,113,.7)', ':hover'],
   ['hover:text-slate-900', 'color:#fff', ':hover'], ['hover:text-emerald-800', 'color:#a7f3d0', ':hover'],
   ['hover:text-emerald-700', 'color:#6ee7b7', ':hover'], ['hover:border-slate-300', 'border-color:rgba(255,255,255,.22)', ':hover'],
   ['bg-white/95', 'background-color:rgba(15,27,23,.95)'], ['text-slate-800', 'color:#dce9e3'],
@@ -136,6 +142,19 @@ const CSS = `
 .kd-dark .nav-glass.sc{background:rgba(12,22,18,.5)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 @media (max-width:639px){.clamp-m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px) scale(.98)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+.dd-back{animation:fadeIn .2s ease both}
+.dd-back.out{animation:fadeOut .18s ease both}
+.dd-panel{animation:sheetUp .28s cubic-bezier(.22,1,.36,1) both}
+.dd-panel.out{animation:sheetDown .18s ease-in both}
+@media (min-width:640px){.dd-panel{animation:popIn .18s cubic-bezier(.22,1,.36,1) both}.dd-panel.out{animation:popOut .14s ease-in both}}
+.dd-handle{background:#cbd5e1}
+.kd-dark .dd-handle{background:rgba(255,255,255,.22)}
 ${DARK_CSS}
 .kd-dark{color:#e8f3ee!important}
 .kd-dark input,.kd-dark textarea,.kd-dark select{color:#e8f3ee!important;background:#0f1b17!important}
@@ -200,11 +219,170 @@ function Field({ label, error, hint, children }) {
   );
 }
 
-function Select({ value, onChange, children, className = '', err }) {
+/* ---------- Dropdown kustom: popover di desktop, bottom sheet di mobile ---------- */
+const useDesktop = () => {
+  const q = '(min-width:640px)';
+  const [d, setD] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setD(m.matches);
+    on();
+    if (m.addEventListener) m.addEventListener('change', on); else m.addListener(on);
+    return () => { if (m.removeEventListener) m.removeEventListener('change', on); else m.removeListener(on); };
+  }, []);
+  return d;
+};
+
+const Lead = ({ o, sm }) => {
+  if (!o) return null;
+  if (o.color) return <span className={`${sm ? 'w-4 h-4' : 'w-5 h-5'} rounded-full border border-slate-300 shrink-0`} style={{ background: o.color }} />;
+  if (o.icon) return <span className={`${sm ? 'w-6 h-6 rounded-md' : 'w-8 h-8 rounded-lg'} bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0`}><Ic n={o.icon} className={sm ? '!text-[16px]' : '!text-[18px]'} /></span>;
+  return null;
+};
+
+function Select({ value, onChange, children, className = '', err, title = 'Pilih opsi', muted }) {
+  const opts = Children.toArray(children).filter(isValidElement).map((c) => ({
+    value: c.props.value ?? String(c.props.children),
+    label: c.props.children,
+    icon: c.props['data-icon'],
+    color: c.props['data-color'],
+  }));
+  const [st, setSt] = useState('closed');
+  const [active, setActive] = useState(0);
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const panelRef = useRef(null);
+  const listRef = useRef(null);
+  const tRef = useRef(null);
+  const desktop = useDesktop();
+  const isOpen = st !== 'closed';
+  const idx = Math.max(0, opts.findIndex((o) => o.value === value));
+  const cur = opts.find((o) => o.value === value) || opts[0];
+
+  const place = () => {
+    const r = btnRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const width = Math.max(r.width, 230);
+    const below = window.innerHeight - r.bottom - 12;
+    const above = r.top - 12;
+    const need = Math.min(opts.length * 50 + 12, 320);
+    const up = below < need && above > below;
+    setPos({
+      left: Math.max(12, Math.min(r.left, window.innerWidth - width - 12)),
+      width,
+      up,
+      top: r.bottom + 6,
+      bottom: window.innerHeight - r.top + 6,
+      maxH: Math.max(160, Math.min(320, up ? above : below)),
+    });
+  };
+  const openIt = () => { clearTimeout(tRef.current); place(); setActive(idx); setSt('open'); };
+  const closeIt = (refocus = true) => {
+    setSt((s) => (s === 'open' ? 'out' : s));
+    clearTimeout(tRef.current);
+    tRef.current = setTimeout(() => setSt('closed'), 180);
+    if (refocus) btnRef.current?.focus({ preventScroll: true });
+  };
+  const pick = (o) => { if (!o) return; onChange(o.value); closeIt(); };
+  useEffect(() => () => clearTimeout(tRef.current), []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const on = () => place();
+    window.addEventListener('resize', on);
+    window.addEventListener('scroll', on, true);
+    return () => { window.removeEventListener('resize', on); window.removeEventListener('scroll', on, true); };
+  }, [isOpen, opts.length]);
+
+  useEffect(() => {
+    if (!isOpen || desktop) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [isOpen, desktop]);
+
+  useEffect(() => { if (st === 'open') panelRef.current?.focus({ preventScroll: true }); }, [st]);
+  useEffect(() => {
+    if (st !== 'open') return;
+    listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active, st]);
+
+  const onKey = (e) => {
+    const n = opts.length;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % n); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a - 1 + n) % n); }
+    else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
+    else if (e.key === 'End') { e.preventDefault(); setActive(n - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(opts[active]); }
+    else if (e.key === 'Tab') closeIt(false);
+  };
+
+  const out = st === 'out';
+  const desktopStyle = desktop && pos
+    ? { left: pos.left, width: pos.width, maxHeight: pos.maxH, ...(pos.up ? { bottom: pos.bottom } : { top: pos.top }) }
+    : {};
+  const root = isOpen ? (btnRef.current?.closest('.kd') || document.body) : null;
+
   return (
     <div className={`relative ${className}`}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls(err)} appearance-none pr-10 cursor-pointer`}>{children}</select>
-      <Ic n="expand_more" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none !text-[20px]" />
+      <button
+        ref={btnRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => (isOpen ? closeIt() : openIt())}
+        onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!isOpen) openIt(); } }}
+        className={`${inputCls(err)} flex items-center gap-2.5 text-left pr-3 ${isOpen ? '!border-emerald-500 ring-2 ring-emerald-500/25' : ''}`}
+      >
+        {value !== '' && <Lead o={cur} sm />}
+        <span className={`flex-1 truncate ${muted ? 'text-slate-400' : ''}`}>{cur?.label}</span>
+        <Ic n="expand_more" className={`!text-[20px] shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-emerald-700' : 'text-slate-400'}`} />
+      </button>
+
+      {isOpen && root && createPortal(
+        <>
+          <div className={`dd-back ${out ? 'out' : ''} fixed inset-0 z-[94] bg-slate-900/45 sm:bg-transparent`} onClick={() => closeIt()} />
+          <div
+            ref={panelRef}
+            tabIndex={-1}
+            onKeyDown={onKey}
+            style={{ outline: 'none', ...desktopStyle }}
+            className={`dd-panel ${out ? 'out' : ''} fixed z-[95] flex flex-col overflow-hidden bg-white border border-slate-200 shadow-2xl inset-x-0 bottom-0 rounded-t-3xl max-h-[78svh] sm:inset-x-auto sm:bottom-auto sm:rounded-2xl`}
+          >
+            <div className="sm:hidden shrink-0 pt-2.5">
+              <div className="dd-handle mx-auto w-10 h-1.5 rounded-full" />
+              <div className="flex items-center justify-between px-5 pt-3 pb-2">
+                <h3 className={`${go} text-base font-bold`}>{title}</h3>
+                <CloseBtn onClick={() => closeIt()} />
+              </div>
+            </div>
+            <div ref={listRef} role="listbox" aria-label={title} className="overflow-y-auto overscroll-contain p-2 sm:p-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-1.5">
+              {opts.map((o, i) => {
+                const sel = o.value === value;
+                const act = i === active;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="option"
+                    aria-selected={sel}
+                    data-active={act}
+                    onClick={() => pick(o)}
+                    onMouseMove={() => { if (active !== i) setActive(i); }}
+                    className={`w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl text-sm text-left transition-colors duration-150 ${sel ? 'bg-emerald-50 text-emerald-800 font-semibold' : act ? 'bg-slate-100 text-slate-900' : 'text-slate-700'}`}
+                  >
+                    <Lead o={o} />
+                    <span className="flex-1 truncate">{o.label}</span>
+                    {sel && <Ic n="check" className="!text-[20px] text-emerald-700 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>,
+        root,
+      )}
     </div>
   );
 }
@@ -287,9 +465,9 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Jenis barang" error={err.jenis}>
-            <Select value={f.jenis} onChange={(v) => set('jenis', v)} err={err.jenis}>
-              <option value="">Pilih jenis barang</option>
-              {CATS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+            <Select value={f.jenis} onChange={(v) => set('jenis', v)} err={err.jenis} title="Jenis barang" muted={!f.jenis}>
+              <option value="" data-icon="category">Pilih jenis barang</option>
+              {CATS.map(([id, l, ic]) => <option key={id} value={id} data-icon={ic}>{l}</option>)}
             </Select>
           </Field>
           <Field label="Nama barang" error={err.nama}>
@@ -663,19 +841,23 @@ export default function PageLostFound() {
                 <h1 className={`${go} text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15]`}>Barang Hilang & Temuan</h1>
                 <p className="text-slate-500 mt-3 leading-relaxed">Cari barangmu yang hilang atau bantu pemiliknya menemukan barang yang kamu temukan. Setiap laporan tampil langsung di sini dan bisa dihubungi lewat WhatsApp.</p>
                 <div className="flex flex-col sm:flex-row gap-3 mt-6">
-                  <button onClick={() => openForm('hilang')} className="ripple group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-900/15 hover:bg-emerald-600 hover:-translate-y-0.5 hover:shadow-xl active:scale-[.97] transition-all duration-300">
+                  <button onClick={() => openForm('hilang')} className="ripple group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border-2 border-red-300 text-red-700 font-semibold text-sm hover:bg-red-50 hover:border-red-400 hover:-translate-y-0.5 hover:shadow-md active:scale-[.97] transition-all duration-300">
                     <Ic n="fmd_bad" fill className="!text-[20px] group-hover:scale-110 transition-transform" />Lapor Kehilangan Barang
                   </button>
-                  <button onClick={() => openForm('temuan')} className="ripple group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 font-semibold text-sm hover:bg-emerald-50 hover:border-emerald-500 hover:-translate-y-0.5 hover:shadow-lg active:scale-[.97] transition-all duration-300">
+                  <button onClick={() => openForm('temuan')} className="ripple group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border-2 border-blue-300 text-blue-700 font-semibold text-sm hover:bg-blue-50 hover:border-blue-400 hover:-translate-y-0.5 hover:shadow-md active:scale-[.97] transition-all duration-300">
                     <Ic n="handshake" fill className="!text-[20px] group-hover:scale-110 transition-transform" />Lapor Penemuan Barang
                   </button>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3 w-full lg:w-auto lg:min-w-[380px]">
-                {[['Total Laporan', counts.semua, 'inventory_2'], ['Dicari Pemilik', counts.hilang, 'search'], ['Ditemukan', counts.temuan, 'task_alt']].map(([l, n, i]) => (
-                  <div key={l} className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4">
-                    <Ic n={i} fill className="text-emerald-700 !text-[20px]" />
-                    <div className={`${go} text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1`}>{n}</div>
+                {[
+                  ['Total Laporan', counts.semua, 'inventory_2', 'bg-blue-50 border-blue-200', 'text-blue-600', 'text-blue-700'],
+                  ['Dicari Pemilik', counts.hilang, 'search', 'bg-red-50 border-red-200', 'text-red-600', 'text-red-700'],
+                  ['Ditemukan', counts.temuan, 'task_alt', 'bg-emerald-50 border-emerald-200', 'text-emerald-700', 'text-emerald-800'],
+                ].map(([l, n, i, box, ic, nc]) => (
+                  <div key={l} className={`${box} border-2 rounded-2xl p-3.5 sm:p-4`}>
+                    <Ic n={i} fill className={`${ic} !text-[20px]`} />
+                    <div className={`${go} text-2xl sm:text-3xl font-extrabold ${nc} mt-1`}>{n}</div>
                     <div className="text-[11px] sm:text-xs text-slate-500 font-medium">{l}</div>
                   </div>
                 ))}
@@ -701,9 +883,18 @@ export default function PageLostFound() {
                   <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama barang, ciri, atau lokasi..." className={`${inputCls(false)} pl-10 pr-10`} />
                   {q && <button aria-label="Hapus pencarian" onClick={() => setQ('')} className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-900 active:scale-90 transition-all"><Ic n="close" className="!text-[18px]" /></button>}
                 </div>
-                <Select value={fJenis} onChange={setFJenis}><option value="">Semua Jenis</option>{CATS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</Select>
-                <Select value={fWarna} onChange={setFWarna}><option value="">Semua Warna</option>{Object.keys(COLORS).map((c) => <option key={c} value={c}>{c}</option>)}</Select>
-                <Select value={sort} onChange={setSort} className="col-span-2 md:col-span-1"><option value="baru">Terbaru</option><option value="lama">Terlama</option></Select>
+                <Select value={fJenis} onChange={setFJenis} title="Jenis barang">
+                  <option value="" data-icon="apps">Semua Jenis</option>
+                  {CATS.map(([id, l, ic]) => <option key={id} value={id} data-icon={ic}>{l}</option>)}
+                </Select>
+                <Select value={fWarna} onChange={setFWarna} title="Warna">
+                  <option value="" data-icon="palette">Semua Warna</option>
+                  {Object.entries(COLORS).map(([c, bg]) => <option key={c} value={c} data-color={bg}>{c}</option>)}
+                </Select>
+                <Select value={sort} onChange={setSort} className="col-span-2 md:col-span-1" title="Urutkan">
+                  <option value="baru" data-icon="update">Terbaru</option>
+                  <option value="lama" data-icon="history">Terlama</option>
+                </Select>
               </div>
             </div>
 
