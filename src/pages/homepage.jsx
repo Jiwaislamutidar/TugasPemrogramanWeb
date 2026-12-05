@@ -52,6 +52,8 @@ const CSS = `
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 .kd a,.kd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kd :focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea),.kd:not(.kd-dark) .kd-bd{border-width:2px}
+.kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea):not(:hover){border-color:#cbd5e1}
 .kd-switch,.kd-switch *{transition:none!important}
 .page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;
  background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.28),transparent 65%),
@@ -126,7 +128,7 @@ function ThemeToggle({ dark, onToggle }) {
   const sw = 'absolute inset-0 grid place-items-center transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]';
   return (
     <button onClick={onToggle} aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'} title={dark ? 'Mode terang' : 'Mode gelap'}
-      className="ripple relative w-10 h-10 rounded-full bg-emerald-600/10 text-emerald-800 hover:bg-emerald-600/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(16,185,129,.15)] active:scale-90 transition-all duration-300">
+      className="ripple relative w-10 h-10 rounded-full bg-emerald-600/10 text-slate-900 hover:bg-emerald-600/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(16,185,129,.15)] active:scale-90 transition-all duration-300">
       <span className={`${sw} ${dark ? 'opacity-0 -rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'}`}><Ic n="light_mode" fill className="!text-[22px]" /></span>
       <span className={`${sw} ${dark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-50'}`}><Ic n="dark_mode" fill className="!text-[22px]" /></span>
     </button>
@@ -319,12 +321,12 @@ export default function Homepage() {
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
             <img src="/unpam.jpg" alt="Logo Unpam" className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300" />
-            <span className={`${go} text-lg sm:text-xl font-bold text-emerald-800 tracking-tight`}>KampuSmart</span>
+            <span className={`${go} text-lg sm:text-xl font-bold text-slate-900 tracking-tight`}>KampuSmart</span>
           </A>
 
           <nav className="hidden md:flex items-center gap-1 text-sm">
             {NAV.map((l) => (
-              <A key={l.label} href={l.href} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-emerald-600/15 text-emerald-800 font-semibold' : 'text-slate-600 hover:bg-emerald-600/10 hover:text-emerald-800 hover:-translate-y-px'}`}>{l.label}</A>
+              <A key={l.label} href={l.href} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-emerald-600/15 text-slate-900 font-semibold' : 'text-slate-900 hover:bg-emerald-600/10 hover:-translate-y-px'}`}>{l.label}</A>
             ))}
           </nav>
 
@@ -430,9 +432,11 @@ export default function Homepage() {
                         return (
                           <div key={f.id} className="group p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 hover:translate-x-1 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-start gap-3.5 min-w-0">
-                              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300 ${lost ? 'bg-red-50 text-red-600' : 'bg-emerald-100 text-emerald-800'}`}><Ic n={JENIS_ICON[f.jenis] || 'category'} /></div>
+                              {f.gambar
+                                ? <img src={f.gambar} alt={f.nama} loading="lazy" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                                : <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300 ${lost ? 'bg-red-50 text-red-600' : 'bg-emerald-100 text-emerald-800'}`}><Ic n={JENIS_ICON[f.jenis] || 'category'} /></div>}
                               <div className="min-w-0">
-                                <span className={`text-[10px] font-bold ${lost ? 'text-red-600' : 'text-emerald-700'}`}>{lost ? 'DICARI' : 'DITEMUKAN'}</span>
+                                <span className={`text-[11px] font-bold ${lost ? 'text-red-600' : 'text-emerald-700'}`}>{lost ? 'DICARI' : 'DITEMUKAN'}</span>
                                 <h4 className="text-sm font-semibold mt-1">{f.nama}</h4>
                                 <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5"><Ic n="location_on" className="!text-[15px]" />{f.lokasi}</p>
                               </div>
@@ -469,7 +473,7 @@ export default function Homepage() {
                         const pct = Math.min(100, Math.round(score(r) / (QUOTA / 100)));
                         return (
                           <div key={r.id} className="p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 hover:translate-x-1 transition-all duration-300">
-                            <div className="flex items-center justify-between gap-2 mb-2"><span className="text-[10px] font-bold text-emerald-700">{STATUS[r.status] || STATUS.voting}</span><span className="text-xs text-slate-400">{ago(r.at)}</span></div>
+                            <div className="flex items-center justify-between gap-2 mb-2"><span className="text-[11px] font-bold text-emerald-700">{STATUS[r.status] || STATUS.voting}</span><span className="text-xs text-slate-400">{ago(r.at)}</span></div>
                             <h4 className="text-sm font-semibold">{r.title}</h4>
                             <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">{r.desc}</p>
                             <div className="mt-3 flex items-center gap-3"><div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} /></div><span className="text-xs font-bold text-emerald-700">{pct}% Terkumpul</span></div>
@@ -553,7 +557,7 @@ export default function Homepage() {
               {FAQ.map(([i, q, a], k) => {
                 const open = faq === k;
                 return (
-                  <div key={q} className={`rounded-2xl border bg-white transition-all duration-500 ${open ? 'border-emerald-400 shadow-lg' : 'border-slate-200 hover:border-emerald-300 hover:shadow-md hover:-translate-y-0.5'}`}>
+                  <div key={q} className={`rounded-2xl border kd-bd bg-white transition-all duration-500 ${open ? 'border-emerald-400 shadow-lg' : 'border-slate-200 hover:border-emerald-300 hover:shadow-md hover:-translate-y-0.5'}`}>
                     <button onClick={() => setFaq(open ? null : k)} aria-expanded={open} className="ripple w-full flex items-center gap-3 p-4 sm:p-5 text-left rounded-2xl active:scale-[.99] transition-transform">
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all duration-500 ${open ? 'bg-emerald-700 text-white rotate-[360deg]' : 'bg-emerald-50 text-emerald-700'}`}><Ic n={i} className="!text-[20px]" /></div>
                       <span className={`${go} flex-1 font-semibold text-sm sm:text-base`}>{q}</span>
@@ -630,7 +634,7 @@ export default function Homepage() {
         <Ic n="arrow_upward" className="!text-[22px]" />
       </button>
 
-      <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] px-5 py-3 rounded-full bg-emerald-900 text-white text-sm font-medium shadow-2xl flex items-center gap-2 transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-90 pointer-events-none'}`}>
+      <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] max-w-[90vw] px-5 py-3 rounded-full bg-emerald-900 text-white text-sm font-medium shadow-2xl flex items-center gap-2 transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-90 pointer-events-none'}`}>
         <Ic n="check_circle" fill className="text-emerald-300 !text-[18px]" />{toast.m}
       </div>
     </div>

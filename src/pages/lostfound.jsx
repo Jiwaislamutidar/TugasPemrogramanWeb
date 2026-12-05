@@ -17,7 +17,6 @@ const CATS = [
 const catOf = (id) => CATS.find((c) => c[0] === id) || CATS[CATS.length - 1];
 const COLORS = { Hitam: '#111827', Putih: '#f8fafc', 'Abu-abu': '#94a3b8', Biru: '#2563eb', Merah: '#dc2626', Hijau: '#16a34a', Coklat: '#92400e', Kuning: '#eab308', Pink: '#ec4899', Lainnya: 'conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#a855f7,#ef4444)' };
 
-
 const normalizeWa = (raw) => {
   let d = String(raw).replace(/\D/g, '');
   if (d.startsWith('0')) d = '62' + d.slice(1);
@@ -118,6 +117,8 @@ const CSS = `
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 .kd a,.kd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kd :focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea),.kd:not(.kd-dark) .kd-bd{border-width:2px}
+.kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea):not(:hover){border-color:#cbd5e1}
 .kd-switch,.kd-switch *{transition:none!important}
 .page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;
  background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.28),transparent 65%),
@@ -166,7 +167,7 @@ function ThemeToggle({ dark, onToggle }) {
   const sw = 'absolute inset-0 grid place-items-center transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]';
   return (
     <button onClick={onToggle} aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'} title={dark ? 'Mode terang' : 'Mode gelap'}
-      className="ripple relative w-10 h-10 rounded-full bg-emerald-600/10 text-emerald-800 hover:bg-emerald-600/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(16,185,129,.15)] active:scale-90 transition-all duration-300">
+      className="ripple relative w-10 h-10 rounded-full bg-emerald-600/10 text-slate-900 hover:bg-emerald-600/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(16,185,129,.15)] active:scale-90 transition-all duration-300">
       <span className={`${sw} ${dark ? 'opacity-0 -rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'}`}><Ic n="light_mode" fill className="!text-[22px]" /></span>
       <span className={`${sw} ${dark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-50'}`}><Ic n="dark_mode" fill className="!text-[22px]" /></span>
     </button>
@@ -356,27 +357,28 @@ function Cover({ item, className = '', compact }) {
   const [, , icon] = catOf(item.jenis);
   return item.gambar
     ? <img src={item.gambar} alt={item.nama} loading="lazy" className={`w-full h-full object-cover ${className}`} />
-    : <div className={`w-full h-full flex items-center justify-center ${item.type === 'hilang' ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-700'}`}><Ic n={icon} fill className={`${compact ? '!text-[34px] sm:!text-[56px]' : '!text-[56px]'} opacity-70`} /></div>;
+    : <div className={`w-full h-full flex items-center justify-center ${item.type === 'hilang' ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-700'}`}><Ic n={icon} fill className={`${compact ? '!text-[44px] sm:!text-[56px]' : '!text-[56px]'} opacity-70`} /></div>;
 }
 
 function ItemCard({ item, index, onOpen, highlight }) {
   const [, label] = catOf(item.jenis);
   return (
     <button type="button" onClick={() => onOpen(item)} className={`${cardBase} anim-up group text-left w-full overflow-hidden flex flex-col active:scale-[.98] ${highlight ? 'ring-2 ring-emerald-500 shadow-xl' : ''}`} style={{ animationDelay: `${(index % 9) * 60}ms` }}>
-      <div className="relative aspect-square sm:aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         <div className="w-full h-full group-hover:scale-105 transition-transform duration-700"><Cover item={item} compact /></div>
-        <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3"><Badge type={item.type} small /></div>
-        <span className="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-slate-900/60 backdrop-blur text-white text-[9px] sm:text-[11px] font-medium">{timeAgo(item.createdAt)}</span>
+        <div className="absolute top-2 left-2"><Badge type={item.type} small /></div>
       </div>
-      <div className="p-2.5 sm:p-4 flex flex-col gap-1 sm:gap-2 flex-1 min-w-0">
-        <span className="text-[9px] sm:text-[11px] font-semibold text-emerald-700 truncate">{label}</span>
-        <h3 className={`${go} font-bold leading-snug text-[11px] sm:text-base clamp-m`}>{item.nama}</h3>
-        <div className="hidden sm:block"><p className="text-sm text-slate-500 clamp2">{item.ciri || 'Tidak ada ciri-ciri tambahan.'}</p></div>
-        <div className="sm:mt-1 space-y-1 text-[10px] sm:text-xs text-slate-500 min-w-0">
-          <p className="flex items-center gap-1 sm:gap-1.5"><Ic n="location_on" className="!text-[12px] sm:!text-[15px] text-emerald-700" /><span className="truncate">{item.lokasi}</span></p>
-          <p className="hidden sm:flex items-center gap-1.5"><span className="w-3 h-3 rounded-full border border-slate-300 ml-0.5" style={{ background: COLORS[item.warna] }} />{item.warna}</p>
+      <div className="p-3 sm:p-4 flex flex-col gap-1.5 flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <span className="font-semibold text-emerald-700 truncate">{label}</span>
+          <span className="text-slate-500 shrink-0">{timeAgo(item.createdAt)}</span>
         </div>
-        <span className="mt-auto pt-1.5 sm:pt-3 flex items-center gap-1 text-[10px] sm:text-sm font-semibold text-emerald-800">Lihat Detail<span className="hidden sm:inline-flex"><Ic n="arrow_forward" className="!text-[16px] group-hover:translate-x-1.5 transition-transform duration-300" /></span></span>
+        <h3 className={`${go} font-bold leading-snug text-sm sm:text-base clamp2`}>{item.nama}</h3>
+        <p className="hidden sm:block text-sm text-slate-500 clamp2">{item.ciri || 'Tidak ada ciri-ciri tambahan.'}</p>
+        <div className="mt-auto pt-1 space-y-1 text-xs text-slate-500 min-w-0">
+          <p className="flex items-center gap-1.5"><Ic n="location_on" className="!text-[15px] text-emerald-700 shrink-0" /><span className="truncate">{item.lokasi}</span></p>
+          <p className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full border border-slate-300 shrink-0" style={{ background: COLORS[item.warna] }} /><span className="truncate">{item.warna}</span></p>
+        </div>
       </div>
     </button>
   );
@@ -592,26 +594,28 @@ export default function PageLostFound() {
         </div>
       )}
 
-      {/* NAVBAR nya */}
       <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
-            <div className="w-9 h-9 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300"><Ic n="radar" fill className="!text-[20px]" /></div>
-            <span className={`${go} text-lg sm:text-xl font-bold text-emerald-800 tracking-tight`}>KampuSmart</span>
+            <img src="/unpam.jpg" alt="Logo Unpam" className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300" />
+            <span className={`${go} text-lg sm:text-xl font-bold text-slate-900 tracking-tight`}>KampuSmart</span>
           </A>
+
           <nav className="hidden md:flex items-center gap-1 text-sm">
             {NAV.map((l) => (
-              <A key={l.label} href={l.href} aria-current={l.active ? 'page' : undefined} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-emerald-600/15 text-emerald-800 font-semibold' : 'text-slate-600 hover:bg-emerald-600/10 hover:text-emerald-800 hover:-translate-y-px'}`}>{l.label}</A>
+              <A key={l.label} href={l.href} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-emerald-600/15 text-slate-900 font-semibold' : 'text-slate-900 hover:bg-emerald-600/10 hover:-translate-y-px'}`}>{l.label}</A>
             ))}
           </nav>
+
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle dark={dark} onToggle={toggleTheme} />
-            <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all"><Ic n="menu" className="!text-[24px]" /></button>
+            <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all">
+              <Ic n="menu" className="!text-[24px]" />
+            </button>
           </div>
         </header>
       </div>
 
-      {/* DRAWER MOBILE */}
       <div className={`fixed inset-0 z-[60] md:hidden transition-[visibility] duration-500 ${menu ? 'visible' : 'invisible'}`}>
         <div onClick={() => setMenu(false)} className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${menu ? 'opacity-100' : 'opacity-0'}`} />
         <aside className={`absolute right-0 top-0 h-full w-72 max-w-[85%] bg-white p-5 shadow-2xl transition-transform duration-500 ${ease} ${menu ? 'translate-x-0' : 'translate-x-full'}`}>
@@ -632,7 +636,6 @@ export default function PageLostFound() {
       </div>
 
       <main className="flex-1">
-        {/* HERO */}
         <section className="pt-28 md:pt-36 pb-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
         
@@ -672,15 +675,15 @@ export default function PageLostFound() {
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_190px_150px_150px] gap-3">
-                <div className="relative">
+              <div className="grid grid-cols-2 md:grid-cols-[1fr_190px_150px_150px] gap-3">
+                <div className="relative col-span-2 md:col-span-1">
                   <Ic n="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 !text-[20px]" />
                   <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama barang, ciri, atau lokasi..." className={`${inputCls(false)} pl-10 pr-10`} />
                   {q && <button aria-label="Hapus pencarian" onClick={() => setQ('')} className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-900 active:scale-90 transition-all"><Ic n="close" className="!text-[18px]" /></button>}
                 </div>
                 <Select value={fJenis} onChange={setFJenis}><option value="">Semua Jenis</option>{CATS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</Select>
                 <Select value={fWarna} onChange={setFWarna}><option value="">Semua Warna</option>{Object.keys(COLORS).map((c) => <option key={c} value={c}>{c}</option>)}</Select>
-                <Select value={sort} onChange={setSort}><option value="baru">Terbaru</option><option value="lama">Terlama</option></Select>
+                <Select value={sort} onChange={setSort} className="col-span-2 md:col-span-1"><option value="baru">Terbaru</option><option value="lama">Terlama</option></Select>
               </div>
             </div>
 
@@ -691,7 +694,7 @@ export default function PageLostFound() {
 
             {visible.length ? (
               <>
-                <div key={`${tab}-${fJenis}-${fWarna}-${sort}`} className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-5">
+                <div key={`${tab}-${fJenis}-${fWarna}-${sort}`} className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                   {visible.map((it, i) => <ItemCard key={it.id} item={it} index={i} highlight={it.id === newId} onOpen={(item) => setDetail({ open: true, item })} />)}
                 </div>
                 {filtered.length > limit && (
@@ -714,7 +717,6 @@ export default function PageLostFound() {
           </div>
         </section>
 
-        {/* alur klaim */}
         <section className="py-12 md:py-16 bg-white/60 border-y border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <Reveal className="text-center max-w-2xl mx-auto mb-10">
@@ -740,7 +742,7 @@ export default function PageLostFound() {
       </main>
 
       <footer className="bg-white/60 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-20 lg:pb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center"><Ic n="radar" fill className="!text-[18px]" /></div><span className={`${go} font-bold text-emerald-800 text-lg`}>KampuSmart</span></div>
             <p className="text-xs text-slate-500 mt-2 max-w-xs">© 2026 KampuSmart. Kolaborasi Resmi BEM & Biro Sarana Prasarana Kampus. Hak Cipta Dilindungi.</p>
@@ -761,9 +763,11 @@ export default function PageLostFound() {
       </Modal>
 
       <button aria-label="Kembali ke atas" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`ripple fixed bottom-6 left-10 z-40 w-12 h-12 rounded-full bg-emerald-700 text-white shadow-lg hover:bg-emerald-600 hover:-translate-y-1 hover:shadow-xl active:scale-90 transition-all duration-500 ${ease} ${showTop ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-75 pointer-events-none'}`}><Ic n="arrow_upward" /></button>
+        className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-emerald-700 text-white shadow-md grid place-items-center hover:bg-emerald-600 transition-all duration-300 ${showTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
+        <Ic n="arrow_upward" className="!text-[22px]" />
+      </button>
 
-      <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] px-5 py-3 rounded-full bg-emerald-900 text-white text-sm font-medium shadow-2xl flex items-center gap-2 transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-90 pointer-events-none'}`}>
+      <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] max-w-[90vw] px-5 py-3 rounded-full bg-emerald-900 text-white text-sm font-medium shadow-2xl flex items-center gap-2 transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-90 pointer-events-none'}`}>
         <Ic n="check_circle" fill className="text-emerald-300 !text-[18px]" />{toast.m}
       </div>
     </div>

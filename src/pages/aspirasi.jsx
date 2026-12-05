@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
-// link internal pakai Link (tanpa reload), link eksternal / "#" tetap <a>
 const A = ({ href, ...p }) =>
   href?.startsWith('/') ? <Link to={href} {...p} /> : <a href={href} {...p} />;
 
@@ -56,6 +55,8 @@ const CSS = `
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 .kd a,.kd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kd :focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea),.kd:not(.kd-dark) .kd-bd{border-width:2px}
+.kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea):not(:hover){border-color:#cbd5e1}
 .kd-switch,.kd-switch *{transition:none!important}
 .page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;
  background:radial-gradient(640px circle at 12% calc(var(--p,0)*100%),rgba(16,185,129,.28),transparent 65%),
@@ -130,13 +131,12 @@ function ThemeToggle({ dark, onToggle }) {
   const sw = 'absolute inset-0 grid place-items-center transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]';
   return (
     <button onClick={onToggle} aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'} title={dark ? 'Mode terang' : 'Mode gelap'}
-      className="ripple relative w-10 h-10 rounded-full bg-emerald-600/10 text-emerald-800 hover:bg-emerald-600/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(16,185,129,.15)] active:scale-90 transition-all duration-300">
+      className="ripple relative w-10 h-10 rounded-full bg-emerald-600/10 text-slate-900 hover:bg-emerald-600/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(16,185,129,.15)] active:scale-90 transition-all duration-300">
       <span className={`${sw} ${dark ? 'opacity-0 -rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'}`}><Ic n="light_mode" fill className="!text-[22px]" /></span>
       <span className={`${sw} ${dark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-50'}`}><Ic n="dark_mode" fill className="!text-[22px]" /></span>
     </button>
   );
 }
-
 
 function Modal({ open, onClose, wide, children }) {
   return (
@@ -174,7 +174,6 @@ function Select({ value, onChange, children, className = '', err }) {
   );
 }
 
-
 const EXTRA = `
 @keyframes grow{from{width:0}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -209,19 +208,45 @@ const ago = (t) => {
 };
 const EMPTY = { cat: '', title: '', desc: '', anon: false };
 
+const readFile = (file) => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result);
+  r.onerror = rej;
+  r.readAsDataURL(file);
+});
+const compress = (src, max = 900) => new Promise((res) => {
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    res(c.toDataURL('image/jpeg', 0.78));
+  };
+  img.onerror = () => res(src);
+  img.src = src;
+});
+
+const CAT_ICON = { 'Fasilitas & Sarpras': 'apartment', 'Akademik & Perkuliahan': 'school', 'Keamanan & Parkir': 'shield', 'Layanan Digital & IT': 'wifi', 'Kesejahteraan & Finansial': 'payments' };
+
 function AspirasiForm({ open, onClose, onSubmit }) {
   const [f, setF] = useState(EMPTY);
   const [err, setErr] = useState({});
   const [img, setImg] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
   const fileRef = useRef(null);
   const set = (k, v) => { setF((p) => ({ ...p, [k]: v })); setErr((p) => ({ ...p, [k]: '' })); };
   useEffect(() => { if (!open) { setF(EMPTY); setErr({}); setImg(null); } }, [open]);
-  const pick = (e) => {
+  const pick = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (!file.type.startsWith('image/')) return setErr((p) => ({ ...p, img: 'File harus berupa gambar (JPG, PNG, WEBP)' }));
     if (file.size > 5 * 1024 * 1024) return setErr((p) => ({ ...p, img: 'Ukuran foto maksimal 5MB' }));
-    setImg(URL.createObjectURL(file)); setErr((p) => ({ ...p, img: '' }));
+    setBusy(true);
+    try { setImg(await compress(await readFile(file))); setErr((p) => ({ ...p, img: '' })); } catch (er) { setErr((p) => ({ ...p, img: 'Gagal membaca gambar' })); }
+    setBusy(false);
   };
   const submit = (e) => {
     e.preventDefault();
@@ -231,7 +256,7 @@ function AspirasiForm({ open, onClose, onSubmit }) {
     if (f.desc.trim().length < 20) x.desc = 'Deskripsi minimal 20 karakter';
     setErr(x);
     if (Object.keys(x).length) return setShake((s) => s + 1);
-    onSubmit({ ...f, title: f.title.trim(), desc: f.desc.trim() });
+    onSubmit({ ...f, gambar: img, title: f.title.trim(), desc: f.desc.trim() });
   };
   return (
     <Modal open={open} onClose={onClose} wide>
@@ -258,12 +283,12 @@ function AspirasiForm({ open, onClose, onSubmit }) {
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pick} />
             {img ? (
               <div className="relative rounded-2xl overflow-hidden border border-slate-200">
-                <img src={img} alt="Pratinjau" className="w-full h-40 object-cover" />
+                <img src={img} alt="Pratinjau" className="w-full h-44 sm:h-52 object-cover" />
                 <button type="button" onClick={() => setImg(null)} className="absolute top-2 right-2 px-3 py-1.5 rounded-full bg-white/90 text-black text-xs font-semibold shadow hover:bg-white/95 active:scale-95 transition-all">Hapus</button>
               </div>
             ) : (
               <button type="button" onClick={() => fileRef.current?.click()} className="ripple w-full rounded-2xl border-2 border-dashed border-emerald-300 hover:border-emerald-500 hover:bg-emerald-50 py-5 flex flex-col items-center gap-1 text-emerald-700 active:scale-[.99] transition-all duration-300">
-                <Ic n="add_a_photo" className="!text-[30px]" /><span className="text-sm font-medium">Klik untuk unggah foto</span><span className="text-xs text-slate-500">JPG / PNG, maks. 5MB</span>
+                <Ic n="add_a_photo" className="!text-[30px]" /><span className="text-sm font-medium">{busy ? 'Memproses gambar…' : 'Klik untuk unggah foto'}</span><span className="text-xs text-slate-500">JPG / PNG, maks. 5MB</span>
               </button>
             )}
             {err.img && <span className="block text-xs text-red-600 mt-1">{err.img}</span>}
@@ -276,7 +301,7 @@ function AspirasiForm({ open, onClose, onSubmit }) {
         </div>
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 px-5 sm:px-6 py-4 border-t border-slate-100">
           <button type="button" onClick={onClose} className="ripple px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-100 active:scale-95 transition-all">Batal</button>
-          <button key={shake} type="submit" className={`ripple px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 ${shake ? 'shake' : ''}`}><Ic n="send" className="!text-[18px]" />Kirim Aspirasi</button>
+          <button key={shake} type="submit" disabled={busy} className={`ripple px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 ${shake ? 'shake' : ''}`}><Ic n="send" className="!text-[18px]" />Kirim Aspirasi</button>
         </div>
       </form>
     </Modal>
@@ -288,10 +313,15 @@ function Card({ a, voted, onVote, index, fresh }) {
   const [pop, setPop] = useState(false);
   const done = a.status === 'selesai' || a.status === 'disetujui';
   return (
-    <article style={{ animationDelay: `${(index % 6) * 70}ms` }} className={`anim-up group flex flex-col bg-white border rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-[0_14px_24px_-6px_rgba(6,78,59,.14)] ${fresh ? 'ring-2 ring-emerald-500 border-emerald-400' : 'border-slate-200'}`}>
+    <article style={{ animationDelay: `${(index % 6) * 70}ms` }} className={`anim-up group flex flex-col bg-white border kd-bd rounded-2xl p-4 sm:p-5 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-[0_14px_24px_-6px_rgba(6,78,59,.14)] ${fresh ? 'ring-2 ring-emerald-500 border-emerald-400' : 'border-slate-200'}`}>
+      <div className="-mx-4 -mt-4 sm:-mx-5 sm:-mt-5 mb-4 aspect-[16/9] overflow-hidden bg-emerald-50">
+        {a.gambar
+          ? <img src={a.gambar} alt={a.title} loading="lazy" className="w-full h-full object-cover" />
+          : <div className="w-full h-full flex items-center justify-center text-emerald-700"><Ic n={CAT_ICON[a.cat] || 'campaign'} fill className="!text-[48px] opacity-50" /></div>}
+      </div>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <span className="text-[11px] font-semibold text-emerald-700">{a.cat}</span>
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wide ${s.c}`}><Ic n={s.i} fill className="!text-[13px]" />{s.l}</span>
+        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wide ${s.c}`}><Ic n={s.i} fill className="!text-[13px]" />{s.l}</span>
       </div>
       <h3 className={`${go} mt-3 font-bold leading-snug text-base clamp2 group-hover:text-emerald-800 transition-colors`}>{a.title}</h3>
       <p className="mt-2 text-sm text-slate-500 leading-relaxed clamp3">{a.desc}</p>
@@ -359,7 +389,7 @@ export default function Aspirasi() {
     document.body.style.backgroundColor = dark ? '#08100d' : '#ffffff';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   }, [dark]);
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(VKEY, JSON.stringify(voted)); } catch (e) {} }, [mine, voted]);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(VKEY, JSON.stringify(voted)); } catch (e) { showToast('Penyimpanan browser penuh, aspirasi tidak tersimpan'); } }, [mine, voted]);
   useEffect(() => {
     let raf = 0;
     const on = () => {
@@ -400,7 +430,7 @@ export default function Aspirasi() {
   };
   const submit = (f) => {
     const id = `u${Date.now()}`;
-    setMine((m) => [{ id, cat: f.cat, status: 'voting', title: f.title, desc: f.desc, author: f.anon ? 'Anonim' : 'M. Rayhan S. • Mahasiswa', votes: 0, comments: 0, at: Date.now() }, ...m]);
+    setMine((m) => [{ id, cat: f.cat, status: 'voting', title: f.title, desc: f.desc, author: f.anon ? 'Anonim' : 'M. Rayhan S. • Mahasiswa', votes: 0, comments: 0, gambar: f.gambar || null, at: Date.now() }, ...m]);
     setForm(false); setQ(''); setSt(''); setCat(CATS[0]); setSort('baru'); setNewId(id);
     showToast('Aspirasi terkirim & menunggu peninjauan BEM');
     setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
@@ -428,15 +458,21 @@ export default function Aspirasi() {
       <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
-            <div className="w-9 h-9 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300"><Ic n="radar" fill className="!text-[20px]" /></div>
-            <span className={`${go} text-lg sm:text-xl font-bold text-emerald-800 tracking-tight`}>KampuSmart</span>
+            <img src="/unpam.jpg" alt="Logo Unpam" className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300" />
+            <span className={`${go} text-lg sm:text-xl font-bold text-slate-900 tracking-tight`}>KampuSmart</span>
           </A>
+
           <nav className="hidden md:flex items-center gap-1 text-sm">
-            {NAV.map((l) => <A key={l.label} href={l.href} aria-current={l.active ? 'page' : undefined} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-emerald-600/15 text-emerald-800 font-semibold' : 'text-slate-600 hover:bg-emerald-600/10 hover:text-emerald-800 hover:-translate-y-px'}`}>{l.label}</A>)}
+            {NAV.map((l) => (
+              <A key={l.label} href={l.href} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-emerald-600/15 text-slate-900 font-semibold' : 'text-slate-900 hover:bg-emerald-600/10 hover:-translate-y-px'}`}>{l.label}</A>
+            ))}
           </nav>
+
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle dark={dark} onToggle={toggleTheme} />
-            <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all"><Ic n="menu" className="!text-[24px]" /></button>
+            <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all">
+              <Ic n="menu" className="!text-[24px]" />
+            </button>
           </div>
         </header>
       </div>
@@ -464,14 +500,14 @@ export default function Aspirasi() {
             <div className="relative max-w-3xl">
               <h1 className={`${go} text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight`}>Tulis aspirasi, kawal sampai ditindaklanjuti.</h1>
               <p className="mt-3 text-sm sm:text-base text-emerald-50/85 leading-relaxed">Portal terbuka penyampaian aspirasi dan perbaikan sarana perkuliahan secara transparan. Setiap suara divalidasi akun dan diperjuangkan dalam Rapat Dengar Pendapat berkala.</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button onClick={() => setForm(true)} className="ripple inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-emerald-800 font-semibold text-sm shadow-md hover:-translate-y-0.5 hover:shadow-xl active:scale-95 transition-all duration-300"><Ic n="edit_note" fill />Buat Aspirasi Baru</button>
-                <a href="#alur" className="ripple inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"><Ic n="route" />Lihat Alur Proses</a>
+              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                <button onClick={() => setForm(true)} className="ripple inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-emerald-800 font-semibold text-sm shadow-md hover:-translate-y-0.5 hover:shadow-xl active:scale-95 transition-all duration-300"><Ic n="edit_note" fill />Buat Aspirasi Baru</button>
+                <a href="#alur" className="ripple inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"><Ic n="route" />Lihat Alur Proses</a>
               </div>
               <div className="mt-7 pt-5 border-t border-white/15 grid grid-cols-3 gap-2 sm:gap-3">
                 {[['how_to_vote', mine.length, 'Aspirasi Dikirim'], ['thumb_up', Object.keys(voted).length, 'Dukungan Diberikan'], ['category', new Set(mine.map((m) => m.cat)).size, 'Kategori Terisi']].map(([ic, n, l]) => (
                   <div key={l} className="rounded-xl bg-black/15 border border-white/10 px-2.5 sm:px-4 py-3 hover:bg-black/25 transition-colors">
-                    <Ic n={ic} fill className="!text-[18px] text-emerald-200" /><div className={`${go} text-lg sm:text-2xl font-bold leading-tight`}><Counter to={n} /></div><div className="text-[10px] sm:text-xs text-emerald-100/75">{l}</div>
+                    <Ic n={ic} fill className="!text-[18px] text-emerald-200" /><div className={`${go} text-lg sm:text-2xl font-bold leading-tight`}><Counter to={n} /></div><div className="text-[11px] sm:text-xs text-emerald-100/75">{l}</div>
                   </div>
                 ))}
               </div>
@@ -523,7 +559,7 @@ export default function Aspirasi() {
       <footer className="border-t border-slate-200 bg-white/60 py-6 px-4 text-center text-xs text-slate-500">© 2026 KampuSmart • Kolaborasi BEM Mahasiswa & Biro Sarana Prasarana Kampus</footer>
 
       <AspirasiForm open={form} onClose={() => setForm(false)} onSubmit={submit} />
-      <div role="status" className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm shadow-xl transition-all duration-500 ${ease} ${toast.show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>{toast.m}</div>
+      <div role="status" className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] max-w-[90vw] text-center px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm shadow-xl transition-all duration-500 ${ease} ${toast.show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>{toast.m}</div>
     </div>
   );
 }
