@@ -84,27 +84,31 @@ const Ic = ({ n, className = '', fill }) => (
 
 const esc = (c) => c.replace(/[:/]/g, '\\$&');
 const DARK_CSS = [
-  ['bg-white', 'background-color:#0f1b17'], ['bg-white/60', 'background-color:rgba(15,27,23,.6)'],
+  ['bg-white', 'background-color:#111827'], ['bg-white/60', 'background-color:rgba(17,24,39,.6)'],
   ['bg-slate-50/60', 'background-color:rgba(255,255,255,.04)'], ['bg-slate-100', 'background-color:rgba(255,255,255,.07)'],
-  ['text-slate-900', 'color:#e8f3ee'], ['text-slate-700', 'color:#cbd8d2'], ['text-slate-600', 'color:#b5c4bd'],
-  ['text-slate-500', 'color:#94a7a0'], ['text-slate-400', 'color:#70847c'], ['text-slate-300', 'color:#4f625b'],
+  ['bg-slate-900/10', 'background-color:rgba(255,255,255,.1)'],
+  ['text-slate-900', 'color:#f1f5f9'], ['text-slate-700', 'color:#cbd5e1'], ['text-slate-600', 'color:#b4c0d0'],
+  ['text-slate-500', 'color:#94a3b8'], ['text-slate-400', 'color:#7c8aa0'], ['text-slate-300', 'color:#5b6b82'],
   ['border-slate-200', 'border-color:rgba(255,255,255,.1)'], ['border-slate-300', 'border-color:rgba(255,255,255,.16)'],
   ['border-slate-100', 'border-color:rgba(255,255,255,.07)'], ['border-emerald-200', 'border-color:rgba(52,211,153,.3)'],
   ['text-emerald-900', 'color:#a7f3d0'], ['text-emerald-800', 'color:#6ee7b7'], ['text-emerald-700', 'color:#34d399'],
   ['bg-emerald-50', 'background-color:rgba(16,185,129,.12)'], ['bg-emerald-100', 'background-color:rgba(16,185,129,.2)'],
   ['bg-red-50', 'background-color:rgba(239,68,68,.15)'], ['bg-red-100', 'background-color:rgba(239,68,68,.2)'],
   ['text-red-600', 'color:#f87171'], ['text-red-700', 'color:#fca5a5'],
-  ['bg-teal-50', 'background-color:rgba(20,184,166,.15)'], ['text-teal-700', 'color:#5eead4'],
+  ['bg-amber-50', 'background-color:rgba(245,158,11,.14)'], ['bg-amber-100', 'background-color:rgba(245,158,11,.2)'], ['text-amber-700', 'color:#fbbf24'],
   ['bg-blue-50', 'background-color:rgba(59,130,246,.16)'], ['text-blue-600', 'color:#60a5fa'], ['text-blue-700', 'color:#93c5fd'],
   ['border-blue-200', 'border-color:rgba(96,165,250,.3)'], ['border-blue-300', 'border-color:rgba(96,165,250,.4)'],
   ['border-red-200', 'border-color:rgba(248,113,113,.3)'], ['border-red-300', 'border-color:rgba(248,113,113,.4)'],
-  ['hover:bg-white', 'background-color:#14261f', ':hover'], ['hover:bg-slate-100', 'background-color:rgba(255,255,255,.12)', ':hover'],
+  ['hover:bg-white', 'background-color:#172033', ':hover'], ['hover:bg-slate-100', 'background-color:rgba(255,255,255,.12)', ':hover'],
+  ['hover:bg-slate-900/10', 'background-color:rgba(255,255,255,.14)', ':hover'],
+  ['hover:bg-slate-900/20', 'background-color:rgba(255,255,255,.2)', ':hover'],
   ['hover:bg-emerald-50', 'background-color:rgba(16,185,129,.2)', ':hover'], ['hover:bg-red-50', 'background-color:rgba(239,68,68,.18)', ':hover'],
-  ['hover:bg-blue-50', 'background-color:rgba(59,130,246,.2)', ':hover'],
+  ['hover:bg-blue-50', 'background-color:rgba(59,130,246,.2)', ':hover'], ['hover:bg-amber-50/40', 'background-color:rgba(245,158,11,.1)', ':hover'],
   ['hover:border-blue-400', 'border-color:rgba(96,165,250,.7)', ':hover'], ['hover:border-red-400', 'border-color:rgba(248,113,113,.7)', ':hover'],
   ['hover:text-slate-900', 'color:#fff', ':hover'], ['hover:text-emerald-800', 'color:#a7f3d0', ':hover'],
-  ['hover:text-emerald-700', 'color:#6ee7b7', ':hover'], ['hover:border-slate-300', 'border-color:rgba(255,255,255,.22)', ':hover'],
-  ['bg-white/95', 'background-color:rgba(15,27,23,.95)'], ['text-slate-800', 'color:#dce9e3'],
+  ['hover:text-emerald-700', 'color:#6ee7b7', ':hover'], ['hover:text-blue-700', 'color:#93c5fd', ':hover'],
+  ['hover:border-slate-300', 'border-color:rgba(255,255,255,.22)', ':hover'],
+  ['bg-white/95', 'background-color:rgba(17,24,39,.95)'], ['text-slate-800', 'color:#e2e8f0'],
   ['hover:bg-white/50', 'background-color:rgba(255,255,255,.08)', ':hover'],
 ].map(([c, css, ps = '']) => `.kd-dark .${esc(c)}${ps}{${css}!important}`).join('');
 
@@ -122,24 +126,24 @@ const CSS = `
 .ripple{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:9999px;background:currentColor;transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 .kd a,.kd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.kd :focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.kd :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea),.kd:not(.kd-dark) .kd-bd{border-width:2px}
 .kd:not(.kd-dark) .border.border-slate-200:not(input):not(select):not(textarea):not(:hover){border-color:#cbd5e1}
 .kd-switch,.kd-switch *{transition:none!important}
 .page-bg{position:fixed;inset:0;z-index:-10;pointer-events:none;overflow:hidden}
-.pg-grad{position:absolute;left:0;top:0;width:100%;height:300%;background:linear-gradient(180deg,#fff 0%,#ecfdf5 22%,#bbf7d0 50%,#ecfdf5 78%,#fff 100%);transform:translate3d(0,calc(var(--p,0)*-66.6667%),0);will-change:transform}
+.pg-grad{position:absolute;left:0;top:0;width:100%;height:300%;background:linear-gradient(180deg,#fff 0%,#f8fafc 22%,#eef2f7 50%,#f8fafc 78%,#fff 100%);transform:translate3d(0,calc(var(--p,0)*-66.6667%),0);will-change:transform}
 .pg-b1,.pg-b2{position:absolute;width:1280px;height:1280px;border-radius:50%;will-change:transform}
-.pg-b1{left:calc(12% - 640px);top:-640px;background:radial-gradient(closest-side,rgba(16,185,129,.28),transparent 65%);transform:translate3d(0,calc(var(--p,0)*100vh),0)}
-.pg-b2{left:calc(88% - 640px);top:calc(100% - 640px);background:radial-gradient(closest-side,rgba(52,211,153,.24),transparent 65%);transform:translate3d(0,calc(var(--p,0)*-100vh),0)}
-.kd-dark .pg-grad{background:linear-gradient(180deg,#08100d 0%,#0a1f18 22%,#0d3b2d 50%,#0a1f18 78%,#08100d 100%)}
-.kd-dark .pg-b1{background:radial-gradient(closest-side,rgba(16,185,129,.2),transparent 65%)}
-.kd-dark .pg-b2{background:radial-gradient(closest-side,rgba(6,95,70,.4),transparent 65%)}
+.pg-b1{left:calc(12% - 640px);top:-640px;background:radial-gradient(closest-side,rgba(16,185,129,.16),transparent 65%);transform:translate3d(0,calc(var(--p,0)*100vh),0)}
+.pg-b2{left:calc(88% - 640px);top:calc(100% - 640px);background:radial-gradient(closest-side,rgba(59,130,246,.15),transparent 65%);transform:translate3d(0,calc(var(--p,0)*-100vh),0)}
+.kd-dark .pg-grad{background:linear-gradient(180deg,#0a0e14 0%,#0d1520 22%,#101c2c 50%,#0d1520 78%,#0a0e14 100%)}
+.kd-dark .pg-b1{background:radial-gradient(closest-side,rgba(16,185,129,.14),transparent 65%)}
+.kd-dark .pg-b2{background:radial-gradient(closest-side,rgba(59,130,246,.2),transparent 65%)}
 .nav-glass{background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);
- border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 32px rgba(6,78,59,.1),inset 0 1px 0 rgba(255,255,255,.6);
+ border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 32px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.6);
  transition:background .4s,box-shadow .4s,max-width .6s cubic-bezier(.22,1,.36,1)}
-.nav-glass.sc{background:rgba(255,255,255,.42);box-shadow:0 14px 40px rgba(6,78,59,.18),inset 0 1px 0 rgba(255,255,255,.6)}
-.kd-dark .nav-glass{background:rgba(12,22,18,.3);border-color:rgba(255,255,255,.14);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
-.kd-dark .nav-glass.sc{background:rgba(12,22,18,.5)}
+.nav-glass.sc{background:rgba(255,255,255,.42);box-shadow:0 14px 40px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.6)}
+.kd-dark .nav-glass{background:rgba(15,23,42,.35);border-color:rgba(255,255,255,.14);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.kd-dark .nav-glass.sc{background:rgba(15,23,42,.55)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 @media (max-width:639px){.clamp-m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
@@ -156,14 +160,14 @@ const CSS = `
 .dd-handle{background:#cbd5e1}
 .kd-dark .dd-handle{background:rgba(255,255,255,.22)}
 ${DARK_CSS}
-.kd-dark{color:#e8f3ee!important}
-.kd-dark input,.kd-dark textarea,.kd-dark select{color:#e8f3ee!important;background:#0f1b17!important}
-.kd-dark ::placeholder{color:#70847c!important}
-.kd-dark select option{background:#0f1b17;color:#e8f3ee}`;
+.kd-dark{color:#f1f5f9!important}
+.kd-dark input,.kd-dark textarea,.kd-dark select{color:#f1f5f9!important;background:#111827!important}
+.kd-dark ::placeholder{color:#7c8aa0!important}
+.kd-dark select option{background:#111827;color:#f1f5f9}`;
 
 const go = 'font-[Sora]';
 const ease = 'ease-[cubic-bezier(.22,1,.36,1)]';
-const cardBase = 'bg-white border border-slate-200 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,.04)] transition-all duration-300 hover:border-emerald-400 hover:shadow-[0_14px_24px_-6px_rgba(6,78,59,.16)] hover:-translate-y-1';
+const cardBase = 'bg-white border border-slate-200 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,.04)] transition-all duration-300 hover:border-blue-400 hover:shadow-[0_14px_24px_-6px_rgba(15,23,42,.14)] hover:-translate-y-1';
 const NAV = [
   { label: 'Homepage', href: ROUTES.home },
   { label: 'Lost & Found', href: ROUTES.lostFound, active: true },
@@ -185,7 +189,7 @@ function ThemeToggle({ dark, onToggle }) {
   const sw = 'absolute inset-0 grid place-items-center transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)]';
   return (
     <button onClick={onToggle} aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'} title={dark ? 'Mode terang' : 'Mode gelap'}
-      className="ripple relative w-10 h-10 rounded-full bg-emerald-600/10 text-slate-900 hover:bg-emerald-600/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(16,185,129,.15)] active:scale-90 transition-all duration-300">
+      className="ripple relative w-10 h-10 rounded-full bg-slate-900/10 text-slate-900 hover:bg-slate-900/20 hover:scale-110 hover:shadow-[0_0_0_4px_rgba(15,23,42,.12)] active:scale-90 transition-all duration-300">
       <span className={`${sw} ${dark ? 'opacity-0 -rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'}`}><Ic n="light_mode" fill className="!text-[22px]" /></span>
       <span className={`${sw} ${dark ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-50'}`}><Ic n="dark_mode" fill className="!text-[22px]" /></span>
     </button>
@@ -207,7 +211,7 @@ const CloseBtn = ({ onClick }) => (
   <button type="button" aria-label="Tutup" onClick={onClick} className="ripple w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900 hover:rotate-90 active:scale-90 transition-all duration-300"><Ic n="close" className="!text-[22px]" /></button>
 );
 
-const inputCls = (err) => `w-full px-4 py-2.5 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 hover:border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25 ${err ? 'border-red-400' : 'border-slate-200'}`;
+const inputCls = (err) => `w-full px-4 py-2.5 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 ${err ? 'border-red-400' : 'border-slate-200'}`;
 
 function Field({ label, error, hint, children }) {
   return (
@@ -236,7 +240,7 @@ const useDesktop = () => {
 const Lead = ({ o, sm }) => {
   if (!o) return null;
   if (o.color) return <span className={`${sm ? 'w-4 h-4' : 'w-5 h-5'} rounded-full border border-slate-300 shrink-0`} style={{ background: o.color }} />;
-  if (o.icon) return <span className={`${sm ? 'w-6 h-6 rounded-md' : 'w-8 h-8 rounded-lg'} bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0`}><Ic n={o.icon} className={sm ? '!text-[16px]' : '!text-[18px]'} /></span>;
+  if (o.icon) return <span className={`${sm ? 'w-6 h-6 rounded-md' : 'w-8 h-8 rounded-lg'} bg-blue-50 text-blue-600 flex items-center justify-center shrink-0`}><Ic n={o.icon} className={sm ? '!text-[16px]' : '!text-[18px]'} /></span>;
   return null;
 };
 
@@ -333,11 +337,11 @@ function Select({ value, onChange, children, className = '', err, title = 'Pilih
         aria-expanded={isOpen}
         onClick={() => (isOpen ? closeIt() : openIt())}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!isOpen) openIt(); } }}
-        className={`${inputCls(err)} flex items-center gap-2.5 text-left pr-3 ${isOpen ? '!border-emerald-500 ring-2 ring-emerald-500/25' : ''}`}
+        className={`${inputCls(err)} flex items-center gap-2.5 text-left pr-3 ${isOpen ? '!border-blue-500 ring-2 ring-blue-500/25' : ''}`}
       >
         {value !== '' && <Lead o={cur} sm />}
         <span className={`flex-1 truncate ${muted ? 'text-slate-400' : ''}`}>{cur?.label}</span>
-        <Ic n="expand_more" className={`!text-[20px] shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-emerald-700' : 'text-slate-400'}`} />
+        <Ic n="expand_more" className={`!text-[20px] shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'}`} />
       </button>
 
       {isOpen && root && createPortal(
@@ -370,11 +374,11 @@ function Select({ value, onChange, children, className = '', err, title = 'Pilih
                     data-active={act}
                     onClick={() => pick(o)}
                     onMouseMove={() => { if (active !== i) setActive(i); }}
-                    className={`w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl text-sm text-left transition-colors duration-150 ${sel ? 'bg-emerald-50 text-emerald-800 font-semibold' : act ? 'bg-slate-100 text-slate-900' : 'text-slate-700'}`}
+                    className={`w-full flex items-center gap-3 px-3 py-3 sm:py-2.5 rounded-xl text-sm text-left transition-colors duration-150 ${sel ? 'bg-blue-50 text-blue-700 font-semibold' : act ? 'bg-slate-100 text-slate-900' : 'text-slate-700'}`}
                   >
                     <Lead o={o} />
                     <span className="flex-1 truncate">{o.label}</span>
-                    {sel && <Ic n="check" className="!text-[20px] text-emerald-700 shrink-0" />}
+                    {sel && <Ic n="check" className="!text-[20px] text-blue-600 shrink-0" />}
                   </button>
                 );
               })}
@@ -438,8 +442,8 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
           <CloseBtn onClick={onClose} />
         </div>
         <div className="flex p-1 bg-slate-100 rounded-xl mt-4">
-          {[['hilang', 'Saya Kehilangan', 'fmd_bad'], ['temuan', 'Saya Menemukan', 'handshake']].map(([k, t, i]) => (
-            <button key={k} type="button" onClick={() => setMode(k)} className={`ripple flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold active:scale-95 transition-all duration-300 ${mode === k ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500 hover:text-slate-900'}`}>
+          {[['hilang', 'Saya Kehilangan', 'fmd_bad', 'text-red-600'], ['temuan', 'Saya Menemukan', 'handshake', 'text-emerald-700']].map(([k, t, i, ic]) => (
+            <button key={k} type="button" onClick={() => setMode(k)} className={`ripple flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold active:scale-95 transition-all duration-300 ${mode === k ? `bg-white ${ic} shadow-sm` : 'text-slate-500 hover:text-slate-900'}`}>
               <Ic n={i} fill className="!text-[18px]" />{t}
             </button>
           ))}
@@ -454,12 +458,12 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
               <input className={`${inputCls(err.pelapor)} pl-10 disabled:opacity-50 disabled:cursor-not-allowed`} disabled={f.anon} value={f.anon ? '' : f.pelapor} onChange={(e) => set('pelapor', e.target.value)} placeholder={f.anon ? 'Tampil sebagai Anonim' : 'Nama lengkap atau panggilan'} maxLength={50} autoComplete="name" />
             </div>
           </Field>
-          <button type="button" role="switch" aria-checked={f.anon} onClick={() => { set('anon', !f.anon); setErr((p) => ({ ...p, pelapor: undefined })); }} className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 text-left active:scale-[.99] transition-all">
+          <button type="button" role="switch" aria-checked={f.anon} onClick={() => { set('anon', !f.anon); setErr((p) => ({ ...p, pelapor: undefined })); }} className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-blue-400 text-left active:scale-[.99] transition-all">
             <span className="flex items-center gap-3">
-              <Ic n={f.anon ? 'visibility_off' : 'visibility'} className="text-emerald-700" />
+              <Ic n={f.anon ? 'visibility_off' : 'visibility'} className="text-blue-600" />
               <span><span className="block text-sm font-semibold">Laporkan sebagai anonim</span><span className="block text-xs text-slate-500">Namamu tidak akan ditampilkan ke pengguna lain.</span></span>
             </span>
-            <span className={`relative w-11 h-6 rounded-full shrink-0 transition-colors duration-300 ${f.anon ? 'bg-emerald-600' : 'bg-slate-300'}`}><span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${f.anon ? 'translate-x-5' : ''}`} /></span>
+            <span className={`relative w-11 h-6 rounded-full shrink-0 transition-colors duration-300 ${f.anon ? 'bg-blue-600' : 'bg-slate-300'}`}><span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${f.anon ? 'translate-x-5' : ''}`} /></span>
           </button>
         </div>
 
@@ -480,7 +484,7 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
           <div className="flex flex-wrap gap-2">
             {Object.entries(COLORS).map(([n, c]) => (
               <button key={n} type="button" onClick={() => set('warna', n)} aria-pressed={f.warna === n}
-                className={`ripple inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border text-xs font-medium hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ${f.warna === n ? 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/25' : 'border-slate-200 text-slate-600 hover:border-emerald-300'}`}>
+                className={`ripple inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border text-xs font-medium hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ${f.warna === n ? 'border-blue-500 bg-blue-50 text-blue-700 ring-2 ring-blue-500/25' : 'border-slate-200 text-slate-600 hover:border-blue-300'}`}>
                 <span className="w-4 h-4 rounded-full border border-slate-300" style={{ background: c }} />{n}
               </button>
             ))}
@@ -515,8 +519,8 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
             <button type="button" onClick={() => fileRef.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
               onDrop={(e) => { e.preventDefault(); setDrag(false); handleFile(e.dataTransfer.files?.[0]); }}
-              className={`ripple w-full rounded-2xl border-2 border-dashed py-8 flex flex-col items-center gap-1.5 text-center transition-all duration-300 hover:border-emerald-500 hover:bg-emerald-50 active:scale-[.99] ${drag ? 'border-emerald-500 bg-emerald-50' : 'border-emerald-200 bg-slate-50/60'}`}>
-              <div className={`w-11 h-11 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center ${busy ? 'animate-pulse' : ''}`}><Ic n={busy ? 'hourglass_top' : 'add_photo_alternate'} /></div>
+              className={`ripple w-full rounded-2xl border-2 border-dashed py-8 flex flex-col items-center gap-1.5 text-center transition-all duration-300 hover:border-blue-500 hover:bg-blue-50 active:scale-[.99] ${drag ? 'border-blue-500 bg-blue-50' : 'border-blue-200 bg-slate-50/60'}`}>
+              <div className={`w-11 h-11 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center ${busy ? 'animate-pulse' : ''}`}><Ic n={busy ? 'hourglass_top' : 'add_photo_alternate'} /></div>
               <span className="text-sm font-semibold">{busy ? 'Memproses gambar...' : 'Klik atau seret foto ke sini'}</span>
               <span className="text-xs text-slate-500">JPG, PNG, WEBP maks. 8 MB</span>
             </button>
@@ -534,7 +538,7 @@ function ReportForm({ open, mode, setMode, onClose, onSubmit }) {
 
       <div className="sticky bottom-0 bg-white/95 backdrop-blur px-5 sm:px-6 py-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         <button type="button" onClick={onClose} className="ripple px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100 active:scale-[.97] transition-all">Batal</button>
-        <button type="submit" disabled={busy} className="ripple inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-600 hover:-translate-y-0.5 hover:shadow-lg active:scale-[.97] disabled:opacity-60 disabled:pointer-events-none transition-all duration-300">
+        <button type="submit" disabled={busy} className={`ripple inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-white text-sm font-semibold hover:-translate-y-0.5 hover:shadow-lg active:scale-[.97] disabled:opacity-60 disabled:pointer-events-none transition-all duration-300 ${lost ? 'bg-red-600 hover:bg-red-500' : 'bg-emerald-700 hover:bg-emerald-600'}`}>
           <Ic n="send" fill className="!text-[18px]" />{lost ? 'Kirim Laporan Kehilangan' : 'Kirim Laporan Penemuan'}
         </button>
       </div>
@@ -552,27 +556,28 @@ function Cover({ item, className = '', compact }) {
   const [, , icon] = catOf(item.jenis);
   return item.gambar
     ? <img src={item.gambar} alt={item.nama} loading="lazy" className={`w-full h-full object-cover ${className}`} />
-    : <div className={`w-full h-full flex items-center justify-center ${item.type === 'hilang' ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-700'}`}><Ic n={icon} fill className={`${compact ? '!text-[44px] sm:!text-[56px]' : '!text-[56px]'} opacity-70`} /></div>;
+    : <div className={`w-full h-full flex items-center justify-center ${item.type === 'hilang' ? 'bg-red-50 text-red-600' : 'bg-emerald-100 text-emerald-800'}`}><Ic n={icon} fill className={`${compact ? '!text-[44px] sm:!text-[56px]' : '!text-[56px]'} opacity-70`} /></div>;
 }
 
 function ItemCard({ item, index, onOpen, highlight }) {
   const [, label] = catOf(item.jenis);
+  const accent = item.type === 'hilang' ? 'text-red-600' : 'text-emerald-700';
   return (
-    <button type="button" onClick={() => onOpen(item)} className={`${cardBase} ${index < 8 ? 'anim-up' : ''} group text-left w-full overflow-hidden flex flex-col active:scale-[.98] ${highlight ? 'ring-2 ring-emerald-500 shadow-xl' : ''}`} style={index < 8 ? { animationDelay: `${(index % 4) * 70}ms` } : undefined}>
+    <button type="button" onClick={() => onOpen(item)} className={`${cardBase} ${index < 8 ? 'anim-up' : ''} group text-left w-full overflow-hidden flex flex-col active:scale-[.98] ${highlight ? 'ring-2 ring-blue-500 shadow-xl' : ''}`} style={index < 8 ? { animationDelay: `${(index % 4) * 70}ms` } : undefined}>
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         <div className="w-full h-full group-hover:scale-105 transition-transform duration-700"><Cover item={item} compact /></div>
         <div className="absolute top-2 left-2"><Badge type={item.type} small /></div>
       </div>
       <div className="p-3 sm:p-4 flex flex-col gap-1.5 flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
-          <span className="font-semibold text-emerald-700 truncate">{label}</span>
+          <span className={`font-semibold ${accent} truncate`}>{label}</span>
           <span className="text-slate-500 shrink-0">{timeAgo(item.createdAt)}</span>
         </div>
         <h3 className={`${go} font-bold leading-snug text-sm sm:text-base clamp2`}>{item.nama}</h3>
         <p className="hidden sm:block text-sm text-slate-500 clamp2">{item.ciri || 'Tidak ada ciri-ciri tambahan.'}</p>
         <div className="mt-auto pt-1 space-y-1 text-xs text-slate-500 min-w-0">
-          <p className="flex items-center gap-1.5"><Ic n="location_on" className="!text-[15px] text-emerald-700 shrink-0" /><span className="truncate">{item.lokasi}</span></p>
-          <p className="flex items-center gap-1.5"><Ic n={item.anon || !item.pelapor ? 'visibility_off' : 'person'} className="!text-[15px] text-emerald-700 shrink-0" /><span className="truncate">{item.pelapor || 'Anonim'}</span></p>
+          <p className="flex items-center gap-1.5"><Ic n="location_on" className={`!text-[15px] ${accent} shrink-0`} /><span className="truncate">{item.lokasi}</span></p>
+          <p className="flex items-center gap-1.5"><Ic n={item.anon || !item.pelapor ? 'visibility_off' : 'person'} className="!text-[15px] text-blue-600 shrink-0" /><span className="truncate">{item.pelapor || 'Anonim'}</span></p>
           <p className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full border border-slate-300 shrink-0" style={{ background: COLORS[item.warna] }} /><span className="truncate">{item.warna}</span></p>
         </div>
       </div>
@@ -586,6 +591,7 @@ function DetailView({ open, item, onClose, onDelete }) {
   if (!item) return null;
   const [, label, icon] = catOf(item.jenis);
   const lost = item.type === 'hilang';
+  const icTone = lost ? 'text-red-600' : 'text-emerald-700';
   return (
     <>
       <div className="relative h-56 sm:h-72 overflow-hidden rounded-t-3xl">
@@ -600,7 +606,7 @@ function DetailView({ open, item, onClose, onDelete }) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
           {[[icon, 'Jenis', label], ['palette', 'Warna', item.warna], ['location_on', lost ? 'Terakhir terlihat' : 'Ditemukan di', item.lokasi]].map(([i, l, v]) => (
             <div key={l} className="p-3 rounded-xl border border-slate-200 bg-slate-50/60">
-              <p className="text-[11px] text-slate-500 flex items-center gap-1"><Ic n={i} className="!text-[14px] text-emerald-700" />{l}</p>
+              <p className="text-[11px] text-slate-500 flex items-center gap-1"><Ic n={i} className={`!text-[14px] ${icTone}`} />{l}</p>
               <p className="text-sm font-semibold mt-0.5 break-words">{v}</p>
             </div>
           ))}
@@ -609,7 +615,7 @@ function DetailView({ open, item, onClose, onDelete }) {
           <h3 className="text-sm font-bold mb-1">Ciri-ciri khusus</h3>
           <p className="text-sm text-slate-600 leading-relaxed">{item.ciri || 'Tidak ada ciri-ciri tambahan.'}</p>
         </div>
-        <A href={waLink(item)} target="_blank" rel="noopener noreferrer" className="ripple mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-700 text-white font-semibold text-sm hover:bg-emerald-600 hover:-translate-y-0.5 hover:shadow-lg active:scale-[.98] transition-all duration-300">
+        <A href={waLink(item)} target="_blank" rel="noopener noreferrer" className={`ripple mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-white font-semibold text-sm hover:-translate-y-0.5 hover:shadow-lg active:scale-[.98] transition-all duration-300 ${lost ? 'bg-red-600 hover:bg-red-500' : 'bg-emerald-700 hover:bg-emerald-600'}`}>
           <Ic n="chat" fill className="!text-[20px]" />{lost ? 'Saya Menemukannya — Hubungi Pemilik' : 'Ini Barang Saya — Hubungi Penemu'}
         </A>
         <p className="text-[11px] text-slate-500 text-center mt-2">Tombol membuka WhatsApp. Verifikasi identitas sebelum serah terima, sebaiknya di Pos Satpam.</p>
@@ -691,7 +697,7 @@ export default function PageLostFound() {
 
   useEffect(() => {
     try { localStorage.setItem('ks-theme', dark ? 'dark' : 'light'); } catch (e) {}
-    document.body.style.backgroundColor = dark ? '#08100d' : '#ffffff';
+    document.body.style.backgroundColor = dark ? '#0a0e14' : '#ffffff';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   }, [dark]);
 
@@ -775,19 +781,19 @@ export default function PageLostFound() {
   const visible = filtered.slice(0, limit);
 
   return (
-    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
+    <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-blue-200 selection:text-blue-900`}>
       <style>{CSS}</style>
       <div ref={bgRef} className="page-bg" aria-hidden="true"><div className="pg-grad" /><div className="pg-b1" /><div className="pg-b2" /></div>
 
       {loading && (
-        <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 transition-opacity duration-500 ${hide ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-blue-900 to-blue-800 transition-opacity duration-500 ${hide ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
           <div className="relative mb-6">
-            <span className="absolute inset-0 rounded-3xl bg-emerald-300/40" style={{ animation: 'pulseRing 1.6s ease-out infinite' }} />
-            <div className="relative w-20 h-20 rounded-3xl bg-white flex items-center justify-center shadow-2xl" style={{ animation: 'floaty 2s ease-in-out infinite' }}><Ic n="manage_search" fill className="text-emerald-700 !text-[44px]" /></div>
+            <span className="absolute inset-0 rounded-3xl bg-amber-300/40" style={{ animation: 'pulseRing 1.6s ease-out infinite' }} />
+            <div className="relative w-20 h-20 rounded-3xl bg-white flex items-center justify-center shadow-2xl" style={{ animation: 'floaty 2s ease-in-out infinite' }}><Ic n="manage_search" fill className="text-amber-600 !text-[44px]" /></div>
           </div>
           <h1 className={`${go} text-3xl font-bold text-white tracking-tight`}>KampuSmart</h1>
-          <p className="text-emerald-100/80 text-sm mt-1.5">Memuat direktori Lost & Found…</p>
-          <div className="mt-8 w-48 h-1.5 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-emerald-300 anim-bar" /></div>
+          <p className="text-blue-100/80 text-sm mt-1.5">Memuat direktori Lost & Found…</p>
+          <div className="mt-8 w-48 h-1.5 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-amber-400 anim-bar" /></div>
         </div>
       )}
 
@@ -800,13 +806,13 @@ export default function PageLostFound() {
 
           <nav className="hidden md:flex items-center gap-1 text-sm">
             {NAV.map((l) => (
-              <A key={l.label} href={l.href} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-emerald-600/15 text-slate-900 font-semibold' : 'text-slate-900 hover:bg-emerald-600/10 hover:-translate-y-px'}`}>{l.label}</A>
+              <A key={l.label} href={l.href} className={`px-4 py-2 rounded-full font-medium transition-all duration-300 active:scale-95 ${l.active ? 'bg-slate-900/10 text-slate-900 font-semibold' : 'text-slate-900 hover:bg-slate-900/10 hover:-translate-y-px'}`}>{l.label}</A>
             ))}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle dark={dark} onToggle={toggleTheme} />
-            <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-emerald-600/10 active:scale-90 transition-all">
+            <button aria-label="Buka menu" onClick={() => setMenu(true)} className="ripple md:hidden w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-900/10 active:scale-90 transition-all">
               <Ic n="menu" className="!text-[24px]" />
             </button>
           </div>
@@ -817,17 +823,17 @@ export default function PageLostFound() {
         <div onClick={() => setMenu(false)} className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-500 ${menu ? 'opacity-100' : 'opacity-0'}`} />
         <aside className={`absolute right-0 top-0 h-full w-72 max-w-[85%] bg-white p-5 shadow-2xl transition-transform duration-500 ${ease} ${menu ? 'translate-x-0' : 'translate-x-full'}`}>
           <div className="flex items-center justify-between mb-6">
-            <span className={`${go} font-bold text-emerald-800 text-lg`}>Menu</span>
+            <span className={`${go} font-bold text-slate-900 text-lg`}>Menu</span>
             <button aria-label="Tutup menu" onClick={() => setMenu(false)} className="p-2 rounded-full hover:bg-slate-100 hover:rotate-90 active:scale-90 transition-all duration-300"><Ic n="close" /></button>
           </div>
           <nav className="flex flex-col gap-1">
             {NAV.map((l, i) => (
               <A key={l.label} href={l.href} onClick={() => setMenu(false)} style={{ transitionDelay: menu ? `${150 + i * 70}ms` : '0ms' }}
-                className={`px-4 py-3 rounded-xl font-medium transition-all duration-500 ${ease} active:scale-[.97] ${menu ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'} ${l.active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-100 hover:pl-6'}`}>{l.label}</A>
+                className={`px-4 py-3 rounded-xl font-medium transition-all duration-500 ${ease} active:scale-[.97] ${menu ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'} ${l.active ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:pl-6'}`}>{l.label}</A>
             ))}
           </nav>
-          <button onClick={toggleTheme} className="ripple mt-5 w-full flex items-center justify-between px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:border-emerald-400 active:scale-[.98] transition-all">
-            <span>{dark ? 'Mode Terang' : 'Mode Gelap'}</span><Ic n={dark ? 'light_mode' : 'dark_mode'} fill className="text-emerald-700" />
+          <button onClick={toggleTheme} className="ripple mt-5 w-full flex items-center justify-between px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:border-slate-300 active:scale-[.98] transition-all">
+            <span>{dark ? 'Mode Terang' : 'Mode Gelap'}</span><Ic n={dark ? 'light_mode' : 'dark_mode'} fill className="text-slate-700" />
           </button>
         </aside>
       </div>
@@ -844,7 +850,7 @@ export default function PageLostFound() {
                   <button onClick={() => openForm('hilang')} className="ripple group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border-2 border-red-300 text-red-700 font-semibold text-sm hover:bg-red-50 hover:border-red-400 hover:-translate-y-0.5 hover:shadow-md active:scale-[.97] transition-all duration-300">
                     <Ic n="fmd_bad" fill className="!text-[20px] group-hover:scale-110 transition-transform" />Lapor Kehilangan Barang
                   </button>
-                  <button onClick={() => openForm('temuan')} className="ripple group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border-2 border-blue-300 text-blue-700 font-semibold text-sm hover:bg-blue-50 hover:border-blue-400 hover:-translate-y-0.5 hover:shadow-md active:scale-[.97] transition-all duration-300">
+                  <button onClick={() => openForm('temuan')} className="ripple group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border-2 border-emerald-300 text-emerald-800 font-semibold text-sm hover:bg-emerald-50 hover:border-emerald-400 hover:-translate-y-0.5 hover:shadow-md active:scale-[.97] transition-all duration-300">
                     <Ic n="handshake" fill className="!text-[20px] group-hover:scale-110 transition-transform" />Lapor Penemuan Barang
                   </button>
                 </div>
@@ -870,7 +876,7 @@ export default function PageLostFound() {
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
               <div role="tablist" className="relative grid grid-cols-3 p-1 bg-slate-100 rounded-xl">
-                <span aria-hidden="true" className="absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-emerald-700 shadow-md shadow-emerald-900/25 transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)]" style={{ transform: `translateX(${TABS.findIndex(([k]) => k === tab) * 100}%)` }} />
+                <span aria-hidden="true" className="absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-blue-600 shadow-md shadow-blue-900/20 transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)]" style={{ transform: `translateX(${TABS.findIndex(([k]) => k === tab) * 100}%)` }} />
                 {TABS.map(([k, t]) => (
                   <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`ripple relative z-10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${tab === k ? 'text-white' : 'text-slate-600 hover:text-slate-900'}`}>
                     {t}<span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold transition-colors duration-300 ${tab === k ? 'bg-white/25 text-white' : 'bg-white text-slate-600'}`}>{counts[k]}</span>
@@ -900,7 +906,7 @@ export default function PageLostFound() {
 
             <div className="flex items-center justify-between mt-5 mb-4 text-sm text-slate-500">
               <p>Menampilkan <b className="text-slate-900">{visible.length}</b> dari <b className="text-slate-900">{filtered.length}</b> laporan</p>
-              {filtering && <button onClick={resetFilter} className="inline-flex items-center gap-1 text-emerald-700 font-semibold hover:underline underline-offset-4 active:scale-95 transition"><Ic n="restart_alt" className="!text-[18px]" />Reset filter</button>}
+              {filtering && <button onClick={resetFilter} className="inline-flex items-center gap-1 text-blue-600 font-semibold hover:underline underline-offset-4 active:scale-95 transition"><Ic n="restart_alt" className="!text-[18px]" />Reset filter</button>}
             </div>
 
             {visible.length ? (
@@ -910,13 +916,13 @@ export default function PageLostFound() {
                 </div>
                 {filtered.length > limit && (
                   <div className="flex justify-center mt-8">
-                    <button onClick={() => setLimit((l) => l + 12)} className="ripple inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-200 text-sm font-semibold hover:border-emerald-400 hover:text-emerald-800 hover:-translate-y-0.5 hover:shadow-md active:scale-95 transition-all duration-300"><Ic n="expand_more" className="!text-[20px]" />Tampilkan lebih banyak</button>
+                    <button onClick={() => setLimit((l) => l + 12)} className="ripple inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-200 text-sm font-semibold hover:border-blue-400 hover:text-blue-700 hover:-translate-y-0.5 hover:shadow-md active:scale-95 transition-all duration-300"><Ic n="expand_more" className="!text-[20px]" />Tampilkan lebih banyak</button>
                   </div>
                 )}
               </>
             ) : (
               <div className="anim-up text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/60">
-                <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center"><Ic n="search_off" className="!text-[30px]" /></div>
+                <div className="w-14 h-14 mx-auto rounded-full bg-amber-50 text-amber-700 flex items-center justify-center"><Ic n="search_off" className="!text-[30px]" /></div>
                 <p className={`${go} font-bold text-lg mt-3`}>{items.length ? 'Tidak ada laporan yang cocok' : 'Belum ada laporan barang'}</p>
                 <p className="text-sm text-slate-500 mt-1">{items.length ? 'Coba ubah kata kunci atau filter pencarianmu.' : 'Jadilah yang pertama membuat laporan.'}</p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center mt-5">
@@ -934,15 +940,15 @@ export default function PageLostFound() {
               <p className="text-sm text-slate-500 mt-2">Transparan, aman, dan bebas pungli dengan verifikasi identitas mahasiswa.</p>
             </Reveal>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {[['01', 'Cari atau laporkan barang', 'Telusuri daftar laporan atau buat laporan baru lengkap dengan foto dan ciri-ciri.', 'manage_search', 'Pencarian instan'],
-                ['02', 'Hubungi lewat WhatsApp', 'Klik kartu barang, lalu hubungi pelapor untuk mencocokkan ciri-ciri barang.', 'chat', 'Terhubung langsung'],
-                ['03', 'Serah terima di tempat aman', 'Bertemu di Pos Satpam atau area ramai kampus dan tunjukkan identitas.', 'verified_user', 'Prosedur aman kampus']].map(([n, t, d, i, f], k) => (
+              {[['01', 'Cari atau laporkan barang', 'Telusuri daftar laporan atau buat laporan baru lengkap dengan foto dan ciri-ciri.', 'manage_search', 'Pencarian instan', 'text-amber-700', 'hover:bg-amber-600'],
+                ['02', 'Hubungi lewat WhatsApp', 'Klik kartu barang, lalu hubungi pelapor untuk mencocokkan ciri-ciri barang.', 'chat', 'Terhubung langsung', 'text-emerald-700', 'hover:bg-emerald-700'],
+                ['03', 'Serah terima di tempat aman', 'Bertemu di Pos Satpam atau area ramai kampus dan tunjukkan identitas.', 'verified_user', 'Prosedur aman kampus', 'text-blue-600', 'hover:bg-blue-600']].map(([n, t, d, i, f, fc, hbg], k) => (
                 <Reveal key={n} delay={k * 100}>
                   <div className={`${cardBase} group p-6 h-full flex flex-col`}>
-                    <div className={`${go} w-11 h-11 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold mb-4 group-hover:bg-emerald-700 group-hover:text-white group-hover:scale-110 transition-all duration-300`}>{n}</div>
+                    <div className={`${go} w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold mb-4 ${hbg} group-hover:text-white group-hover:scale-110 transition-all duration-300`}>{n}</div>
                     <h3 className={`${go} font-bold text-lg`}>{t}</h3>
                     <p className="text-sm text-slate-500 mt-2 leading-relaxed">{d}</p>
-                    <div className="mt-auto pt-5 flex items-center gap-1.5 text-xs font-semibold text-emerald-700"><Ic n={i} className="!text-[16px]" />{f}</div>
+                    <div className={`mt-auto pt-5 flex items-center gap-1.5 text-xs font-semibold ${fc}`}><Ic n={i} className="!text-[16px]" />{f}</div>
                   </div>
                 </Reveal>
               ))}
@@ -954,12 +960,12 @@ export default function PageLostFound() {
       <footer className="bg-white/60 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-20 lg:pb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center"><Ic n="radar" fill className="!text-[18px]" /></div><span className={`${go} font-bold text-emerald-800 text-lg`}>KampuSmart</span></div>
+            <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center"><Ic n="radar" fill className="!text-[18px]" /></div><span className={`${go} font-bold text-slate-900 text-lg`}>KampuSmart</span></div>
             <p className="text-xs text-slate-500 mt-2 max-w-xs">© 2026 KampuSmart. Kolaborasi Resmi BEM & Biro Sarana Prasarana Kampus. Hak Cipta Dilindungi.</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
             {['Panduan Verifikasi AI', 'Posko Keamanan & Lost-Found', 'Kontak Hotline Kampus', 'Kebijakan Privasi', 'SOP Penyerahan Barang'].map((t) => (
-              <A key={t} href="#" className="hover:text-emerald-700 hover:-translate-y-px underline-offset-4 hover:underline active:scale-95 transition-all duration-300">{t}</A>
+              <A key={t} href="#" className="hover:text-slate-900 hover:-translate-y-px underline-offset-4 hover:underline active:scale-95 transition-all duration-300">{t}</A>
             ))}
           </nav>
         </div>
@@ -973,11 +979,11 @@ export default function PageLostFound() {
       </Modal>
 
       <button aria-label="Kembali ke atas" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-emerald-700 text-white shadow-md grid place-items-center hover:bg-emerald-600 transition-all duration-300 ${showTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
+        className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-blue-600 text-white shadow-md grid place-items-center hover:bg-blue-500 transition-all duration-300 ${showTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
         <Ic n="arrow_upward" className="!text-[22px]" />
       </button>
 
-      <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] max-w-[90vw] px-5 py-3 rounded-full bg-emerald-900 text-white text-sm font-medium shadow-2xl flex items-center gap-2 transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-90 pointer-events-none'}`}>
+      <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] max-w-[90vw] px-5 py-3 rounded-full bg-slate-900 text-white text-sm font-medium shadow-2xl ring-1 ring-white/10 flex items-center gap-2 transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${toast.show ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-90 pointer-events-none'}`}>
         <Ic n="check_circle" fill className="text-emerald-300 !text-[18px]" />{toast.m}
       </div>
     </div>
