@@ -655,8 +655,6 @@ export default function PageLostFound() {
   const [showTop, setShowTop] = useState(false);
   const [toast, setToast] = useState({ m: '', show: false });
   const [switching, setSwitching] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [hide, setHide] = useState(false);
   const [dark, setDark] = useState(() => {
     try { const s = localStorage.getItem('ks-theme'); if (s) return s === 'dark'; } catch (e) {}
     return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
@@ -684,16 +682,7 @@ export default function PageLostFound() {
     };
     add('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap', 'f-text');
     add('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0', 'f-icon');
-    const t1 = setTimeout(() => setHide(true), 1900);
-    const t2 = setTimeout(() => setLoading(false), 2400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
-
-  useEffect(() => {
-    if (!loading) return;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
-  }, [loading]);
 
   useEffect(() => {
     try { localStorage.setItem('ks-theme', dark ? 'dark' : 'light'); } catch (e) {}
@@ -785,19 +774,7 @@ export default function PageLostFound() {
       <style>{CSS}</style>
       <div ref={bgRef} className="page-bg" aria-hidden="true"><div className="pg-grad" /><div className="pg-b1" /><div className="pg-b2" /></div>
 
-      {loading && (
-        <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-blue-900 to-blue-800 transition-opacity duration-500 ${hide ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-          <div className="relative mb-6">
-            <span className="absolute inset-0 rounded-3xl bg-amber-300/40" style={{ animation: 'pulseRing 1.6s ease-out infinite' }} />
-            <div className="relative w-20 h-20 rounded-3xl bg-white flex items-center justify-center shadow-2xl" style={{ animation: 'floaty 2s ease-in-out infinite' }}><Ic n="manage_search" fill className="text-amber-600 !text-[44px]" /></div>
-          </div>
-          <h1 className={`${go} text-3xl font-bold text-white tracking-tight`}>KampuSmart</h1>
-          <p className="text-blue-100/80 text-sm mt-1.5">Memuat direktori Lost & Found…</p>
-          <div className="mt-8 w-48 h-1.5 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-amber-400 anim-bar" /></div>
-        </div>
-      )}
-
-      <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
+<div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
             <img src="/unpam.jpg" alt="Logo Unpam" className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300" />

@@ -477,8 +477,6 @@ function Card({ a, voted, onVote, onComments, commentCount, canDelete, onDelete,
 
 export default function Aspirasi() {
   const rootRef = useRef(null), toastRef = useRef(null), listRef = useRef(null);
-  const [loading, setLoading] = useState(true);
-  const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -521,8 +519,6 @@ export default function Aspirasi() {
     };
     add('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap', 'f-text');
     add('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0', 'f-icon');
-    const t1 = setTimeout(() => setHide(true), 1900), t2 = setTimeout(() => setLoading(false), 2400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   useEffect(() => {
     try { localStorage.setItem('ks-theme', dark ? 'dark' : 'light'); } catch (e) {}
@@ -558,7 +554,7 @@ export default function Aspirasi() {
     document.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
   }, []);
-  useEffect(() => { document.body.style.overflow = loading || menu || form || cmtOpen || delOpen ? 'hidden' : ''; }, [loading, menu, form, cmtOpen, delOpen]);
+  useEffect(() => { document.body.style.overflow = menu || form || cmtOpen || delOpen ? 'hidden' : ''; }, [menu, form, cmtOpen, delOpen]);
 
   const all = mine;
   const list = all
@@ -612,19 +608,7 @@ export default function Aspirasi() {
       <style>{CSS}{EXTRA}</style>
       <div className="page-bg" aria-hidden="true" />
 
-      {loading && (
-        <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-blue-900 to-blue-800 transition-opacity duration-500 ${hide ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-          <div className="relative mb-6">
-            <span className="absolute inset-0 rounded-3xl bg-blue-300/40" style={{ animation: 'pulseRing 1.6s ease-out infinite' }} />
-            <div className="relative w-20 h-20 rounded-3xl bg-white flex items-center justify-center shadow-2xl" style={{ animation: 'floaty 2s ease-in-out infinite' }}><Ic n="campaign" fill className="text-blue-600 !text-[44px]" /></div>
-          </div>
-          <h1 className={`${go} text-3xl font-bold text-white tracking-tight`}>KampuSmart</h1>
-          <p className="text-blue-100/80 text-sm mt-1.5">Memuat portal aspirasi…</p>
-          <div className="mt-8 w-48 h-1.5 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-amber-400 anim-bar" /></div>
-        </div>
-      )}
-
-      <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
+<div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
           <A href={ROUTES.home} className="flex items-center gap-2.5 group pl-1 rounded-full">
             <img src="/unpam.jpg" alt="Logo Unpam" className="w-9 h-9 rounded-full bg-white object-contain shadow-sm group-hover:scale-110 group-hover:rotate-6 group-active:scale-95 transition-transform duration-300" />

@@ -40,14 +40,10 @@ const DARK_CSS = [
 
 const CSS = `
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes bar{from{width:0}to{width:100%}}
-@keyframes pulseRing{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.6);opacity:0}}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes rip{from{transform:scale(0);opacity:.25}to{transform:scale(1);opacity:0}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:none}
-.anim-bar{animation:bar 1.6s cubic-bezier(.4,0,.2,1) forwards}
 .anim-up{animation:fadeUp .8s cubic-bezier(.22,1,.36,1) both}
 .pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
 .ripple{position:relative;overflow:hidden}
@@ -180,7 +176,6 @@ const FAQ = [
 
 const cardBase = 'bg-white border border-slate-200 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,.04)] transition-all duration-300 hover:border-slate-300 hover:shadow-[0_14px_24px_-6px_rgba(15,23,42,.14)] hover:-translate-y-1';
 const ease = 'ease-[cubic-bezier(.22,1,.36,1)]';
-/* posisi foto hero: 'center 0%' = bagian atas foto, 'center 100%' = bagian bawah. Geser angkanya kalau mau */
 const HERO_POS = 'center 22%';
 
 export default function Homepage() {
@@ -188,8 +183,6 @@ export default function Homepage() {
 
   const rootRef = useRef(null);
   const toastRef = useRef(null);
-  const [loading, setLoading] = useState(true);
-  const [hide, setHide] = useState(false);
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
@@ -227,9 +220,6 @@ export default function Homepage() {
     };
     add('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap', 'f-text');
     add('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0', 'f-icon');
-    const t1 = setTimeout(() => setHide(true), 1900);
-    const t2 = setTimeout(() => setLoading(false), 2400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
   useEffect(() => {
@@ -274,11 +264,10 @@ export default function Homepage() {
     return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
   }, []);
 
-  useEffect(() => { document.body.style.overflow = loading || menu ? 'hidden' : ''; }, [loading, menu]);
+  useEffect(() => { document.body.style.overflow = menu ? 'hidden' : ''; }, [menu]);
 
   useEffect(() => { try { localStorage.setItem(AS_VOTE_KEY, JSON.stringify(voted)); } catch (e) {} }, [voted]);
 
-  /* sinkron data (laporan, aspirasi, suara) saat berubah dari tab lain atau saat tab kembali aktif */
   useEffect(() => {
     const sync = (e) => {
       if (e && e.key && ![LF_KEY, AS_KEY, AS_VOTE_KEY].includes(e.key)) return;
@@ -328,20 +317,6 @@ export default function Homepage() {
     <div ref={rootRef} className={`kd ${dark ? 'kd-dark' : ''} ${switching ? 'kd-switch' : ''} isolate min-h-screen flex flex-col text-slate-900 antialiased font-['Inter'] selection:bg-emerald-200 selection:text-emerald-900`}>
       <style>{CSS}</style>
       <div className="page-bg" aria-hidden="true" />
-
-      {loading && (
-        <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-700 transition-opacity duration-500 ${hide ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-          <div className="relative mb-6">
-            <span className="absolute inset-0 rounded-3xl bg-emerald-300/40" style={{ animation: 'pulseRing 1.6s ease-out infinite' }} />
-            <div className="relative w-20 h-20 rounded-3xl bg-white flex items-center justify-center shadow-2xl" style={{ animation: 'floaty 2s ease-in-out infinite' }}>
-              <Ic n="radar" fill className="text-emerald-700 !text-[44px]" />
-            </div>
-          </div>
-          <h1 className={`${go} text-3xl font-bold text-white tracking-tight`}>KampuSmart</h1>
-          <p className="text-emerald-100/80 text-sm mt-1.5">Satu portal kampus terintegrasi</p>
-          <div className="mt-8 w-48 h-1.5 rounded-full bg-white/20 overflow-hidden"><div className="h-full rounded-full bg-emerald-300 anim-bar" /></div>
-        </div>
-      )}
 
       <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
         <header className={`nav-glass ${scrolled ? 'sc' : ''} pointer-events-auto w-full rounded-full px-2.5 sm:px-3 py-2 flex items-center justify-between gap-3`} style={{ maxWidth: scrolled ? 860 : 1040 }}>
@@ -478,7 +453,7 @@ export default function Homepage() {
                   ) : (
                     <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center">
                       <p className="font-semibold text-sm">Belum ada laporan barang</p>
-                      </div>
+                    </div>
                   )}
                   <A href={ROUTES.lostFound} onClick={(e) => { e.preventDefault(); navigate(ROUTES.lostFound); }} className="group mt-auto pt-6 flex items-center justify-center gap-1.5 text-sm font-semibold text-amber-700 hover:underline underline-offset-4 active:scale-95 transition">
                     Buka Seluruh Direktori Temuan Barang<Ic n="north_east" className="!text-[16px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -521,8 +496,8 @@ export default function Homepage() {
 
           </div>
         </section>
-        
-        <section className="py-12 md:py-16">
+
+<section className="py-12 md:py-16">
           <div className="max-w-5xl mx-auto px-4 sm:px-8">
             <Reveal>
               <div className="bg-white border border-slate-200 rounded-3xl shadow-sm p-6 sm:p-10 text-center">
