@@ -448,7 +448,7 @@ export default function Homepage() {
               <Reveal>
                 <div className={`${cardBase} p-5 sm:p-6 h-full flex flex-col`}>
                   <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-5">
-                    <div className="flex items-center gap-2.5"><div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center"><Ic n="inventory_2" className="!text-[20px]" /></div><h3 className="font-bold">Live Feed Pemulihan Barang</h3></div>
+                    <div className="flex items-center gap-2.5"><div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center"><Ic n="inventory_2" className="!text-[20px]" /></div><h3 className="font-bold">Live Pelaporan Barang</h3></div>
                     <span className="text-xs text-amber-700 font-semibold whitespace-nowrap">{todayCount} Kasus Hari Ini</span>
                   </div>
                   {feed.length ? (
@@ -478,8 +478,7 @@ export default function Homepage() {
                   ) : (
                     <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center">
                       <p className="font-semibold text-sm">Belum ada laporan barang</p>
-                      <A href={`${ROUTES.lostFound}?form=hilang`} className="inline-block mt-2 text-sm font-semibold text-amber-700 hover:underline underline-offset-4">Buat laporan pertama</A>
-                    </div>
+                      </div>
                   )}
                   <A href={ROUTES.lostFound} onClick={(e) => { e.preventDefault(); navigate(ROUTES.lostFound); }} className="group mt-auto pt-6 flex items-center justify-center gap-1.5 text-sm font-semibold text-amber-700 hover:underline underline-offset-4 active:scale-95 transition">
                     Buka Seluruh Direktori Temuan Barang<Ic n="north_east" className="!text-[16px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -511,7 +510,6 @@ export default function Homepage() {
                   ) : (
                     <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center">
                       <p className="font-semibold text-sm">Belum ada aspirasi</p>
-                      <A href={`${ROUTES.aspirasi}?form=baru`} className="inline-block mt-2 text-sm font-semibold text-blue-600 hover:underline underline-offset-4">Tulis aspirasi pertama</A>
                     </div>
                   )}
                   <A href={ROUTES.aspirasi} className="group mt-auto pt-6 flex items-center justify-center gap-1.5 text-sm font-semibold text-blue-600 hover:underline underline-offset-4 active:scale-95 transition">
@@ -524,31 +522,6 @@ export default function Homepage() {
           </div>
         </section>
         
-        <section className="py-12 md:py-16 bg-white/60 border-y border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8">
-            <Reveal className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className={`${go} text-2xl md:text-3xl font-bold tracking-tight mt-1`}>Bagaimana cara kerja KampuSmart</h2>
-              <p className="text-sm text-slate-500 mt-2">Hubungkan laporanmu dengan sistem satpam kampus.</p>
-            </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {[
-                ['01', 'Buat Laporan dalam 2 Menit', 'Cukup unggah foto barang, deskripsikan ciri khusus atau nomor registrasi, serta pilih estimasi waktu & lokasi terakhir barang terlihat.', 'cloud_upload', 'Cepat dan Mudah', 'text-amber-700'],
-                ['02', 'Tunggu orang menghubungi mu', 'apapun yang kamu laporkan, silahkan tunggu hingga pemilik atau penemu menghubungi mu', 'auto_awesome', 'Pantau Pesan WhatsApp', 'text-emerald-700'],
-                ['03', 'Serah Terima Sesuai Kesepakatan kamu', 'Hubungi pemilik atau penemu melalui WhatsApp dan tentukan titik dan waktu temu untuk serah terima', 'verified_user', 'Prosedur Aman Selama di Lingkungan Kampus', 'text-blue-600'],
-              ].map(([n, t, d, i, f, fc], k) => (
-                <Reveal key={n} delay={k * 100}>
-                  <div className={`${cardBase} group p-6 h-full flex flex-col`}>
-                    <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold font-[Sora] mb-4 group-hover:bg-slate-800 group-hover:text-white group-hover:scale-110 transition-all duration-300">{n}</div>
-                    <h3 className={`${go} font-bold text-lg`}>{t}</h3>
-                    <p className="text-sm text-slate-500 mt-2 leading-relaxed">{d}</p>
-                    <div className={`mt-auto pt-5 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold ${fc}`}><Ic n={i} className="!text-[16px]" />{f}</div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="py-12 md:py-16">
           <div className="max-w-5xl mx-auto px-4 sm:px-8">
             <Reveal>
