@@ -206,8 +206,8 @@ const QUOTA = 1000, KEY = 'ks-aspirasi', VKEY = 'ks-aspirasi-vote', CKEY = 'ks-a
 const STEPS = [
   ['verified_user', 'Pengajuan & Verifikasi', 'Login kampus aktif mencegah spam, bot, dan laporan fiktif.', 'bg-blue-50 text-blue-600'],
   ['how_to_vote', 'Dukungan & Voting', 'Aspirasi yang menembus 1.000 suara otomatis masuk prioritas audiensi.', 'bg-amber-50 text-amber-700'],
-  ['forum', 'Audiensi BEM & Dekanat', 'BEM membawa aspirasi ke Rapat Dengar Pendapat bersama Biro Sarpras.', 'bg-emerald-100 text-emerald-800'],
-  ['task_alt', 'Realisasi & Monitoring', 'SK, anggaran, dan progres pengerjaan diumumkan terbuka untuk publik.', 'bg-emerald-50 text-emerald-700'],
+  ['forum', 'Audiensi Sarpras', 'Sarpras membaca dan mencatat setiap laporan aspirasi yang dikirim.', 'bg-emerald-100 text-emerald-800'],
+  ['task_alt', 'Realisasi & Monitoring', 'Sarpras dan atau pihak kampus mulai menindaklanjuti laporan yang sudah ramai.', 'bg-emerald-50 text-emerald-700'],
 ];
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const ago = (t) => {
