@@ -706,21 +706,20 @@ export default function Aspirasi() {
         </div>
       </main>
 
-           <footer className="bg-white/60 border-t border-slate-200">
-             <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-20 lg:pb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-               <div>
-                 <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center"><Ic n="radar" fill className="!text-[18px]" /></div><span className={`${go} font-bold text-slate-900 text-lg`}>KampuSmart</span></div>
-                 <p className="text-xs text-slate-500 mt-2 max-w-xs">©2026 KampuSmart Digital Ecosystem. Kolaborasi Resmi Mahasiswa & Biro Sarana Prasarana Unpam.</p>
-               </div>
-               <nav className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
-                 {['Panduan Verifikasi AI', 'Etika Advokasi', 'Daftar Pos Keamanan', 'Kebijakan Privasi', 'Kontak Satpam & Dekanat'].map((t) => (
-                   <A key={t} href="#" className="hover:text-slate-900 hover:-translate-y-px underline-offset-4 hover:underline active:scale-95 transition-all duration-300">{t}</A>
-                 ))}
-               </nav>
-             </div>
-           </footer>
+      <footer className="bg-white/60 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-20 lg:pb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2"><img src="/unpam.jpg" alt="Logo Unpam" className="w-8 h-8 rounded-full bg-white object-contain shadow-sm" /><span className={`${go} font-bold text-slate-900 text-lg`}>KampuSmart</span></div>
+            <p className="text-xs text-slate-500 mt-2 max-w-xs">©2026 KampuSmart Digital Ecosystem. Kolaborasi Resmi Mahasiswa & Biro Sarana Prasarana Unpam.</p>
+          </div>
+          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
+            {['Panduan Verifikasi AI', 'Etika Advokasi', 'Daftar Pos Keamanan', 'Kebijakan Privasi', 'Kontak Satpam & Dekanat'].map((t) => (
+              <A key={t} href="#" className="hover:text-slate-900 hover:-translate-y-px underline-offset-4 hover:underline active:scale-95 transition-all duration-300">{t}</A>
+            ))}
+          </nav>
+        </div>
+      </footer>
      
-
       <AspirasiForm open={form} onClose={() => setForm(false)} onSubmit={submit} />
       <CommentModal open={cmtOpen} a={cmtAsp} list={cmtList} onClose={() => setCmtOpen(false)} onAdd={addComment} onDel={delComment} />
       <ConfirmDelete open={delOpen} a={delAsp} onClose={() => setDelOpen(false)} onConfirm={confirmDelete} />

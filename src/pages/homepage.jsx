@@ -593,7 +593,7 @@ export default function Homepage() {
       <footer className="bg-white/60 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-20 lg:pb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center"><Ic n="radar" fill className="!text-[18px]" /></div><span className={`${go} font-bold text-slate-900 text-lg`}>KampuSmart</span></div>
+            <div className="flex items-center gap-2"><img src="/unpam.jpg" alt="Logo Unpam" className="w-8 h-8 rounded-full bg-white object-contain shadow-sm" /><span className={`${go} font-bold text-slate-900 text-lg`}>KampuSmart</span></div>
             <p className="text-xs text-slate-500 mt-2 max-w-xs">©2026 KampuSmart Digital Ecosystem. Kolaborasi Resmi Mahasiswa & Biro Sarana Prasarana Unpam.</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
