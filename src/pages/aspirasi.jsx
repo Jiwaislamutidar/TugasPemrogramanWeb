@@ -205,7 +205,7 @@ const STAT = {
 const QUOTA = 1000, KEY = 'ks-aspirasi', VKEY = 'ks-aspirasi-vote', CKEY = 'ks-aspirasi-comments', OKEY = 'ks-owner';
 const STEPS = [
   ['verified_user', 'Pengajuan & Verifikasi', 'Login kampus aktif mencegah spam, bot, dan laporan fiktif.', 'bg-blue-50 text-blue-600'],
-  ['how_to_vote', 'Dukungan & Voting', 'Aspirasi yang menembus 1.000 suara otomatis masuk prioritas audiensi.', 'bg-amber-50 text-amber-700'],
+  ['how_to_vote', 'Dukungan & Voting', 'Dukung aspirasi untuk cepat dibaca oleh sarpras.', 'bg-amber-50 text-amber-700'],
   ['forum', 'Audiensi Sarpras', 'Sarpras membaca dan mencatat setiap laporan aspirasi yang dikirim.', 'bg-emerald-100 text-emerald-800'],
   ['task_alt', 'Realisasi & Monitoring', 'Sarpras dan atau pihak kampus mulai menindaklanjuti laporan yang sudah ramai.', 'bg-emerald-50 text-emerald-700'],
 ];
@@ -649,7 +649,7 @@ export default function Aspirasi() {
             <Ic n="account_balance" className="absolute right-8 bottom-2 !text-[200px] opacity-10 hidden lg:block pointer-events-none" />
             <div className="relative max-w-3xl">
               <h1 className={`${go} text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight`}>Tulis aspirasi, kawal sampai ditindaklanjuti.</h1>
-              <p className="mt-3 text-sm sm:text-base text-blue-50/85 leading-relaxed">Portal terbuka penyampaian aspirasi dan perbaikan sarana perkuliahan secara transparan. Setiap suara divalidasi akun dan diperjuangkan dalam Rapat Dengar Pendapat berkala.</p>
+              <p className="mt-3 text-sm sm:text-base text-blue-50/85 leading-relaxed">Sistem terbuka untuk penyampaian aspirasi dan perbaikan sarana perkuliahan secara transparan. Setiap suara dibaca dan diterima oleh pihak terkait.</p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <button onClick={() => setForm(true)} className="ripple inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-blue-700 font-semibold text-sm shadow-md hover:-translate-y-0.5 hover:shadow-xl active:scale-95 transition-all duration-300"><Ic n="edit_note" fill />Buat Aspirasi Baru</button>
                 <a href="#alur" className="ripple inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"><Ic n="route" />Lihat Alur Proses</a>
